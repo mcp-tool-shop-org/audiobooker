@@ -35,31 +35,25 @@
   "changes": {
     "fileCounts": {
       "added": 0,
-      "changed": 21,
+      "assigned": 0,
+      "changed": 3,
       "moved": 0,
-      "parts": 7,
-      "removed": 0
+      "parts": 2,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": ".github/workflows/*.yml is now read by tools/check_ci_policy.py.",
-        "subjects": [
-          ".github/workflows/*.yml",
-          "tools/check_ci_policy.py"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "21 files changed content, across 7 parts.",
+        "sentence": "Nothing structural changed since 2026-11-11; 3 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "6fcd238d2aafd234b4c5de59d4f88c3b2c46e8b9",
-      "generatedAt": "2026-09-30T20:08:00.132Z"
+      "commit": "a72befb706b26b26a920e4280c9992944ea6ab12",
+      "generatedAt": "2026-11-11T22:08:53.799Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
@@ -143,7 +137,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 4 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "a72befb706b26b26a920e4280c9992944ea6ab12",
+  "commit": "d84a28d4dbc97beb88eafb38e2f186e27085013c",
   "defaultBranch": "main",
   "derived": "10 parts, mostly Python (131 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 7 doors; CI and Publish to GHCR each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.",
   "doors": [
@@ -430,7 +424,7 @@
   "duplicatesLead": null,
   "duplicatesNote": [],
   "edges": [],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generated": [
     {
       "block": true,
@@ -440,7 +434,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-11-11T22:08:53.799Z",
+  "generatedAt": "2026-12-05T18:15:32.907Z",
   "limits": [
     "14 import sites name a declared dependency that shares its name with a local module (docx); they are read as the dependency, which is not in this repository.",
     "7 imports could not be resolved: `audiobooker/cli.py` imports a path built at run time, twice; `audiobooker/language/profile.py` imports a path built at run time; `tests/test_feat_f5_cli.py` imports a path built at run time; and 3 more.",

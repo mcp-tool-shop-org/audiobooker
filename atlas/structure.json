@@ -17,7 +17,7 @@
           "path": ".github/release.yml"
         },
         {
-          "hash": "ff0a6049661f434973596b450856537b1294e5f467d55414b6e671cace7cb9ca",
+          "hash": "6f71fe58a568627c43b5d785ae9ec131337140bfa1b31a04fbc55957c4e35ba5",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -10393,19 +10393,103 @@
       "files": [
         {
           "hash": "9e414941aad9644a7f16f42df57e5c057f65cf3834efeece312c2d13865191b6",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "defineConfig"
+                }
+              ],
+              "purl": "pkg:npm/astro",
+              "specifier": "astro/config",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40tailwindcss/vite",
+              "specifier": "@tailwindcss/vite",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40tailwindcss/vite"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/astro"
+            }
+          ],
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "7fd70cca8dc546475bc39b8f631b752220d2b4154663244d238c771b5b5321a1",
+          "hash": "bec4a0bc732a6e33036401a2d8b12110ba35c496092d90f5edfd788e2556b3fc",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "07bd21d241392acfb75506461325500f6d9ae20b3753bcd32deee3dbd48b1fd0",
+          "hash": "6949a95a5d065d91e92ae97e38eb41e9a95da0d7c808977b4db5bf63194445c8",
           "path": "site/package.json"
         },
         {
           "constantOnly": true,
           "hash": "ee756dfba4122d2acc94a39b2555d9f200fff56a87a8c0b10f9cd01df26a8b62",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "docsLoader"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/loaders",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "docsSchema"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/schema",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
           "path": "site/src/content.config.ts"
         },
         {
@@ -10438,6 +10522,92 @@
         },
         {
           "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/BaseLayout.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Hero.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Section.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/FeatureGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 7,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/DataTable.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/CodeCardGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/ApiList.astro",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "site/src/styles/global.css",
             "site/src/site-config.ts"
@@ -10446,11 +10616,38 @@
             "site/src/site-config.ts",
             "site/src/styles/global.css"
           ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/pages/index.astro"
         },
         {
           "constantOnly": true,
           "hash": "cb1a46af25c00d342993240958a4352e22c24b7dd069e1790b29bddb8a4bd6ca",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "SiteConfig",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme",
+              "typeOnly": true
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/site-config.ts"
         },
         {
@@ -10588,7 +10785,8 @@
             "audiobooker/renderer/cache_manifest.py",
             "tests/perf/conftest.py"
           ],
-          "path": "tests/perf/test_benchmarks.py"
+          "path": "tests/perf/test_benchmarks.py",
+          "pytestStyle": true
         },
         {
           "hash": "d17b294630ca53bd85d462a3b0d6c280d890f70449179e9711e08938d90c66b1",
@@ -10615,6 +10813,7 @@
             "audiobooker/nlp/normalizer.py"
           ],
           "path": "tests/test_amend_casting_nlp.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10634,6 +10833,7 @@
             "audiobooker/review.py"
           ],
           "path": "tests/test_amend_cli.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10657,6 +10857,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_amend_core.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10680,6 +10881,7 @@
             "audiobooker/parser/text_cleaners.py"
           ],
           "path": "tests/test_amend_parser_lang.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10712,6 +10914,7 @@
             "tests/fakes/fake_tts.py"
           ],
           "path": "tests/test_amend_renderer.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10739,6 +10942,7 @@
             "tests/fakes/fake_tts.py"
           ],
           "path": "tests/test_amend_residuals.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10748,6 +10952,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_cli_commands.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10755,7 +10960,8 @@
           "names": [
             "audiobooker/cli.py"
           ],
-          "path": "tests/test_cli_output_is_console_safe.py"
+          "path": "tests/test_cli_output_is_console_safe.py",
+          "pytestStyle": true
         },
         {
           "hash": "c749af39b2455f1024418cc694abee7d9bcbae3e18215ec17d8c0fa395493c90",
@@ -10768,6 +10974,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_compile_errors.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10778,6 +10985,7 @@
             "audiobooker/renderer/engine.py"
           ],
           "path": "tests/test_dataloss_review_and_cancel.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10790,7 +10998,8 @@
           "importsFiles": [
             "audiobooker/cli.py"
           ],
-          "path": "tests/test_diagnose.py"
+          "path": "tests/test_diagnose.py",
+          "pytestStyle": true
         },
         {
           "hash": "8fa684cf281e5a0290a33bdbfae329bec1938986dd3fa18a1a4b88eb6b44596e",
@@ -10799,6 +11008,7 @@
             "audiobooker/models.py"
           ],
           "path": "tests/test_dialogue.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10819,6 +11029,7 @@
             "audiobooker/renderer/engine.py"
           ],
           "path": "tests/test_dry_run_chapter_numbering.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10836,6 +11047,7 @@
             "tests/conftest.py"
           ],
           "path": "tests/test_e2e_smoke.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10844,6 +11056,7 @@
             "audiobooker/parser/epub.py"
           ],
           "path": "tests/test_epub_parsing.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10865,6 +11078,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_feat_attribution_confidence.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10890,6 +11104,7 @@
             "audiobooker/renderer/output.py"
           ],
           "path": "tests/test_feat_cli_surface.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10900,6 +11115,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_feat_f1_cli.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10923,6 +11139,7 @@
             "tests/fakes/fake_tts.py"
           ],
           "path": "tests/test_feat_f1_renderer.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10933,6 +11150,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_feat_f2_cli.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10954,6 +11172,7 @@
             "audiobooker/parser/text_cleaners.py"
           ],
           "path": "tests/test_feat_f2_parser.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10971,6 +11190,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_feat_f3_cli.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -10985,6 +11205,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_feat_f3_config.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11015,6 +11236,7 @@
             "audiobooker/renderer/engine.py"
           ],
           "path": "tests/test_feat_f4_casting.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11040,6 +11262,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_feat_f4_cli.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11050,6 +11273,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_feat_f5_cli.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11077,6 +11301,7 @@
             "tests/fakes/fake_tts.py"
           ],
           "path": "tests/test_feat_f5_renderer.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11104,6 +11329,7 @@
             "audiobooker/parser/text.py"
           ],
           "path": "tests/test_feat_in_parser.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11127,6 +11353,7 @@
             "tests/test_stageb_renderer.py"
           ],
           "path": "tests/test_formats_unified.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11142,6 +11369,7 @@
             "audiobooker/nlp/normalizer.py"
           ],
           "path": "tests/test_health_a_casting.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11152,6 +11380,7 @@
             "audiobooker/renderer/engine.py"
           ],
           "path": "tests/test_health_a_cli.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11171,6 +11400,7 @@
             "audiobooker/parser/text_cleaners.py"
           ],
           "path": "tests/test_health_a_parser.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11206,6 +11436,7 @@
             "audiobooker/review.py"
           ],
           "path": "tests/test_health_a_renderer.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11224,7 +11455,8 @@
             "audiobooker/nlp/emotion.py",
             "audiobooker/nlp/speaker_resolver.py"
           ],
-          "path": "tests/test_health_c_casting.py"
+          "path": "tests/test_health_c_casting.py",
+          "pytestStyle": true
         },
         {
           "hash": "f5a87d26a51120a29a52a3a62a4b30d3431ec4093a7dec9c6db18c2e8ab16080",
@@ -11234,6 +11466,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_health_c_cli.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11255,6 +11488,7 @@
             "audiobooker/parser/text.py"
           ],
           "path": "tests/test_health_c_parser.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11297,6 +11531,7 @@
             "tests/fakes/fake_tts.py"
           ],
           "path": "tests/test_health_c_renderer.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11314,6 +11549,7 @@
             "audiobooker/models.py"
           ],
           "path": "tests/test_language_profiles.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11337,6 +11573,7 @@
             "audiobooker/renderer/output.py"
           ],
           "path": "tests/test_models.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11344,7 +11581,8 @@
           "importsFiles": [
             "audiobooker/renderer/output.py"
           ],
-          "path": "tests/test_output_assembly.py"
+          "path": "tests/test_output_assembly.py",
+          "pytestStyle": true
         },
         {
           "hash": "3841c3c4d78745c00e19e2783af7d9c05f6fc5119c1bc8108f0c55e0aac9d1e4",
@@ -11357,6 +11595,7 @@
             "audiobooker/parser/text.py"
           ],
           "path": "tests/test_parsers.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11376,6 +11615,7 @@
             "audiobooker/renderer/output.py"
           ],
           "path": "tests/test_phase1_config_guardrails.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11403,6 +11643,7 @@
             "tests/fakes/fake_registry.py"
           ],
           "path": "tests/test_phase5_features.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11438,6 +11679,7 @@
             "tests/test_render_gates_on_attribution_quality.py"
           ],
           "path": "tests/test_planted_red_w2_health_a.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11467,6 +11709,7 @@
             "tests/fakes/fake_tts.py"
           ],
           "path": "tests/test_planted_red_w5_stage_c.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11475,6 +11718,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_project_persistence.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11488,6 +11732,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_public_api_kwargs.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11498,6 +11743,7 @@
             "audiobooker/models.py"
           ],
           "path": "tests/test_raya_attribution.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11516,7 +11762,8 @@
             "audiobooker/models.py",
             "audiobooker/parser/text.py"
           ],
-          "path": "tests/test_render_gates_on_attribution_quality.py"
+          "path": "tests/test_render_gates_on_attribution_quality.py",
+          "pytestStyle": true
         },
         {
           "hash": "a1a006e13e52963fb304946ceb05ed6a1a253e3590a5c38e4645bf9e22e7f15a",
@@ -11539,6 +11786,7 @@
             "tests/fakes/fake_tts.py"
           ],
           "path": "tests/test_renderer.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11553,7 +11801,8 @@
             "audiobooker/casting/__init__.py",
             "audiobooker/cli.py"
           ],
-          "path": "tests/test_report_shows_guesses.py"
+          "path": "tests/test_report_shows_guesses.py",
+          "pytestStyle": true
         },
         {
           "hash": "546ea208eabb9f288028519e083e81918c6416653880b6f44f902deb6433d47e",
@@ -11576,6 +11825,7 @@
             "tests/fakes/fake_tts.py"
           ],
           "path": "tests/test_resume.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11590,7 +11840,8 @@
             "audiobooker/project.py",
             "audiobooker/review.py"
           ],
-          "path": "tests/test_review.py"
+          "path": "tests/test_review.py",
+          "pytestStyle": true
         },
         {
           "hash": "533d992b71eee45b0e6ac67bfe825f876d7f89764fb0ef20394b4a12be5d55fb",
@@ -11604,7 +11855,8 @@
             "audiobooker/project.py",
             "audiobooker/review.py"
           ],
-          "path": "tests/test_review_edge_cases.py"
+          "path": "tests/test_review_edge_cases.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -11624,6 +11876,7 @@
             "audiobooker/shell_quote.py"
           ],
           "path": "tests/test_review_header_command_is_pasteable.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11632,7 +11885,8 @@
             "audiobooker/models.py",
             "audiobooker/project.py"
           ],
-          "path": "tests/test_review_preserves_provenance.py"
+          "path": "tests/test_review_preserves_provenance.py",
+          "pytestStyle": true
         },
         {
           "hash": "589408787a0a155719d113ac8bf32b01766aefc72c718df6a35d6725565388ca",
@@ -11644,7 +11898,8 @@
             "audiobooker/models.py",
             "audiobooker/project.py"
           ],
-          "path": "tests/test_review_workflow.py"
+          "path": "tests/test_review_workflow.py",
+          "pytestStyle": true
         },
         {
           "hash": "0d26b1158ad5e8080701859b1c0b430040349b30bf42e17d89f5233e574e051c",
@@ -11664,7 +11919,8 @@
             "audiobooker/renderer/output.py",
             "tests/fakes/fake_tts.py"
           ],
-          "path": "tests/test_selective_render_keeps_other_chapters.py"
+          "path": "tests/test_selective_render_keeps_other_chapters.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -11686,6 +11942,7 @@
             "tests/fakes/fake_tts.py"
           ],
           "path": "tests/test_smoke_render_pipeline.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11699,6 +11956,7 @@
             "audiobooker/parser/text_cleaners.py"
           ],
           "path": "tests/test_stageb_pipeline.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11728,6 +11986,7 @@
             "tests/fakes/fake_tts.py"
           ],
           "path": "tests/test_stageb_renderer.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11751,6 +12010,7 @@
             "audiobooker/review.py"
           ],
           "path": "tests/test_stagec_cli.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11784,6 +12044,7 @@
             "tests/fakes/fake_tts.py"
           ],
           "path": "tests/test_unwired_features.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11800,7 +12061,8 @@
             "audiobooker/renderer/protocols.py",
             "tests/fakes/fake_tts.py"
           ],
-          "path": "tests/test_utterance_cache_preserves_pauses.py"
+          "path": "tests/test_utterance_cache_preserves_pauses.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -11815,6 +12077,7 @@
             "audiobooker/cli.py"
           ],
           "path": "tests/test_version.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11823,6 +12086,7 @@
             "audiobooker/casting/voice_registry.py"
           ],
           "path": "tests/test_voice_registry.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11831,7 +12095,8 @@
             "audiobooker/casting/voice_suggester.py",
             "tests/fakes/fake_registry.py"
           ],
-          "path": "tests/test_voice_suggester.py"
+          "path": "tests/test_voice_suggester.py",
+          "pytestStyle": true
         },
         {
           "hash": "b405b97adc18d2c41ad93e4c4897c2868b5faf8082a7eda7d954e0ac56443d74",
@@ -11854,6 +12119,7 @@
             "audiobooker/project.py"
           ],
           "path": "tests/test_wave2_wave3_features.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11887,6 +12153,7 @@
             "tests/fakes/fake_tts.py"
           ],
           "path": "tests/test_wave3_feature_execution.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11897,6 +12164,7 @@
             "audiobooker/cli.py"
           ],
           "path": "tests/test_wave5_cli.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11914,6 +12182,7 @@
             "audiobooker/renderer/engine.py"
           ],
           "path": "tests/test_wave5_core.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11924,7 +12193,8 @@
             "audiobooker/models.py",
             "audiobooker/project.py"
           ],
-          "path": "tests/test_wave5_merge.py"
+          "path": "tests/test_wave5_merge.py",
+          "pytestStyle": true
         }
       ],
       "globs": [
@@ -13380,9 +13650,9 @@
       "to": "audiobooker"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "a72befb706b26b26a920e4280c9992944ea6ab12",
+    "commit": "d84a28d4dbc97beb88eafb38e2f186e27085013c",
     "tracked": 192
   },
   "landings": [
@@ -13639,7 +13909,90 @@
       ]
     }
   ],
+  "manifests": [
+    {
+      "name": "@mcptoolshop/audiobooker",
+      "path": "npm/package.json",
+      "role": "other",
+      "roleFrom": "no workspace lists it and no install step Atlas reads runs in its directory",
+      "version": "3.0.1"
+    },
+    {
+      "name": "site",
+      "path": "site/package.json",
+      "private": true,
+      "role": "installed",
+      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "version": "0.0.1"
+    }
+  ],
   "overlaps": [],
+  "packageDependencies": [
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@astrojs/starlight",
+      "purl": "pkg:npm/%40astrojs/starlight",
+      "range": "^0.42.1",
+      "version": "0.42.1",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@mcptoolshop/site-theme",
+      "purl": "pkg:npm/%40mcptoolshop/site-theme",
+      "range": "^0.2.4",
+      "version": "0.2.6",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@tailwindcss/vite",
+      "purl": "pkg:npm/%40tailwindcss/vite",
+      "range": "^4.2.0",
+      "version": "4.2.1",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "astro",
+      "purl": "pkg:npm/astro",
+      "range": "^7.4.12",
+      "version": "7.4.12",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "tailwindcss",
+      "purl": "pkg:npm/tailwindcss",
+      "range": "^4.2.0",
+      "version": "4.2.1",
+      "versionFrom": "site/package-lock.json"
+    }
+  ],
+  "packageFacts": 1,
+  "packagesPublished": [
+    {
+      "doors": [
+        "Release"
+      ],
+      "how": "named by the publish",
+      "manifest": "npm/package.json",
+      "name": "@mcptoolshop/audiobooker",
+      "purl": "pkg:npm/%40mcptoolshop/audiobooker",
+      "repository": "https://github.com/mcp-tool-shop-org/audiobooker",
+      "version": "3.0.1"
+    }
+  ],
   "submodules": [],
   "symlinks": [],
   "testFiles": 81,
