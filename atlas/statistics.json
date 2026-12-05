@@ -179,22 +179,22 @@
       },
       {
         "commits": 27,
-        "lines": 678,
+        "lines": 668,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 9,
-        "lines": 75,
+        "commits": 8,
+        "lines": 73,
         "path": ".github/workflows/docker.yml"
       },
       {
-        "commits": 3,
-        "lines": 12,
+        "commits": 2,
+        "lines": 4,
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 4,
-        "lines": 98,
+        "commits": 3,
+        "lines": 94,
         "path": ".github/workflows/publish.yml"
       },
       {
@@ -313,8 +313,8 @@
         "path": "assets/audiobooker-logo.png"
       },
       {
-        "commits": 3,
-        "lines": 257,
+        "commits": 4,
+        "lines": 283,
         "path": "atlas/README.md"
       },
       {
@@ -323,18 +323,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 3,
-        "lines": 1192,
+        "commits": 4,
+        "lines": 1298,
         "path": "atlas/page.json"
       },
       {
-        "commits": 3,
-        "lines": 2613,
+        "commits": 4,
+        "lines": 2857,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 3,
-        "lines": 19480,
+        "commits": 4,
+        "lines": 19552,
         "path": "atlas/structure.json"
       },
       {
@@ -638,13 +638,13 @@
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 5,
-        "lines": 6551,
+        "commits": 6,
+        "lines": 7459,
         "path": "site/package-lock.json"
       },
       {
-        "commits": 1,
-        "lines": 4,
+        "commits": 2,
+        "lines": 6,
         "path": "site/package.json"
       },
       {
@@ -1028,9 +1028,17 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-11-11T22:08:53.799Z",
+  "generatedAt": "2026-12-05T18:15:32.907Z",
   "generatedFrom": {
-    "commit": "a72befb706b26b26a920e4280c9992944ea6ab12"
+    "commit": "d84a28d4dbc97beb88eafb38e2f186e27085013c"
+  },
+  "packageImports": {
+    "filesWithLeftOutImports": 0,
+    "importSitesNotPackageNames": 0,
+    "importSitesPackageInternal": 0,
+    "importSitesResolvedInRepository": 0,
+    "namesLeftOut": {},
+    "namesLeftOutOmitted": 0
   },
   "pairs": [
     {
@@ -1282,16 +1290,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-11-07T21:46:41-05:00",
+    "headDate": "2026-11-25T08:01:08-05:00",
     "inScopeFiles": 197,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 103,
+    "qualifyingCommits": 104,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-05-12T02:46:41.000Z",
+    "since": "2026-05-29T13:01:08.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
