@@ -318,21 +318,14 @@ jobs:
           cache: 'pip'
       - run: |
           pip install pip-audit
-          # Install the package EDITABLE (-e) with the runtime render/pdf/docx
-          # extras. Editable keeps the local checkout as the audiobooker-ai
-          # dist, so a pre-release version bump (e.g. 3.1.0 before it is on
-          # PyPI) can't make this step fail with PackageNotFoundInIndex. The
-          # extras pull in the real runtime deps CI otherwise never audits:
-          # voice-soundboard, pymupdf, python-docx (plus their transitive
-          # numpy, soundfile, pyyaml, cffi, pycparser) alongside base
-          # ebooklib/lxml.
-          pip install -e ".[render,pdf,docx]"
+          # Install non-editably with runtime render/pdf/docx extras so every
+          # runtime dependency (ebooklib, lxml, pymupdf, python-docx,
+          # voice-soundboard, numpy, soundfile, pyyaml, cffi, pycparser) is
+          # present for auditing, then uninstall ONLY the local audiobooker-ai
+          # dist so pre-release version bumps (e.g. 3.1.0 before PyPI upload)
+          # do not trigger PackageNotFoundInIndex under --strict.
+          pip install ".[render,pdf,docx]"
+          pip uninstall -y audiobooker-ai
       # --strict fails the whole audit if dependency collection fails for ANY
       # package, so an unresolvable dep is a RED, not a silent skip.
-      # --skip-editable drops ONLY the local editable checkout (audiobooker-ai
-      # itself, which is not published to PyPI and would otherwise trip
-      # --strict); every real runtime + transitive dependency installed above
-      # (ebooklib, lxml, pymupdf, python-docx, voice-soundboard, numpy,
-      # soundfile, pyyaml, ...) is still audited. --desc prints CVE details.
-      # Verified against pip-audit 2.10.1: `-S/--strict` + `--skip-editable`.
-      - run: pip-audit --strict --desc --skip-editable
+      - run: pip-audit --strict --desc
