@@ -53,7 +53,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "audiobooker",
-      "qualifyingSourceCommits": 56,
+      "qualifyingSourceCommits": 58,
       "rebaseline": null
     },
     {
@@ -149,7 +149,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 50,
+      "qualifyingSourceCommits": 51,
       "rebaseline": null
     },
     {
@@ -160,12 +160,12 @@
         "importsAndCoChanges": [],
         "importsOnly": []
       },
-      "cohesion": null,
+      "cohesion": 1,
       "cohesionDropped": false,
       "confidence": "low",
       "highWater": null,
       "name": "tools",
-      "qualifyingSourceCommits": 7,
+      "qualifyingSourceCommits": 11,
       "rebaseline": null
     }
   ],
@@ -178,18 +178,18 @@
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 27,
-        "lines": 668,
+        "commits": 32,
+        "lines": 727,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 8,
-        "lines": 73,
+        "commits": 9,
+        "lines": 75,
         "path": ".github/workflows/docker.yml"
       },
       {
-        "commits": 2,
-        "lines": 4,
+        "commits": 3,
+        "lines": 55,
         "path": ".github/workflows/pages.yml"
       },
       {
@@ -198,8 +198,8 @@
         "path": ".github/workflows/publish.yml"
       },
       {
-        "commits": 12,
-        "lines": 455,
+        "commits": 14,
+        "lines": 507,
         "path": ".github/workflows/release.yml"
       },
       {
@@ -208,8 +208,8 @@
         "path": ".gitignore"
       },
       {
-        "commits": 4,
-        "lines": 52,
+        "commits": 5,
+        "lines": 54,
         "path": ".pre-commit-config.yaml"
       },
       {
@@ -233,43 +233,43 @@
         "path": "Makefile"
       },
       {
-        "commits": 13,
-        "lines": 1705,
+        "commits": 14,
+        "lines": 1707,
         "path": "README.es.md"
       },
       {
-        "commits": 13,
-        "lines": 1564,
+        "commits": 14,
+        "lines": 1566,
         "path": "README.fr.md"
       },
       {
-        "commits": 13,
-        "lines": 1605,
+        "commits": 14,
+        "lines": 1607,
         "path": "README.hi.md"
       },
       {
-        "commits": 13,
-        "lines": 1566,
+        "commits": 14,
+        "lines": 1568,
         "path": "README.it.md"
       },
       {
-        "commits": 13,
-        "lines": 1620,
+        "commits": 14,
+        "lines": 1622,
         "path": "README.ja.md"
       },
       {
-        "commits": 12,
-        "lines": 1004,
+        "commits": 13,
+        "lines": 1006,
         "path": "README.md"
       },
       {
-        "commits": 13,
-        "lines": 1435,
+        "commits": 14,
+        "lines": 1437,
         "path": "README.pt-BR.md"
       },
       {
-        "commits": 13,
-        "lines": 1574,
+        "commits": 14,
+        "lines": 1576,
         "path": "README.zh.md"
       },
       {
@@ -278,8 +278,8 @@
         "path": "SCORECARD.md"
       },
       {
-        "commits": 4,
-        "lines": 46,
+        "commits": 5,
+        "lines": 50,
         "path": "SECURITY.md"
       },
       {
@@ -288,8 +288,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 8,
-        "lines": 353,
+        "commits": 9,
+        "lines": 355,
         "path": "action.yml"
       },
       {
@@ -313,8 +313,8 @@
         "path": "assets/audiobooker-logo.png"
       },
       {
-        "commits": 4,
-        "lines": 283,
+        "commits": 5,
+        "lines": 292,
         "path": "atlas/README.md"
       },
       {
@@ -323,18 +323,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 4,
-        "lines": 1298,
+        "commits": 5,
+        "lines": 1328,
         "path": "atlas/page.json"
       },
       {
-        "commits": 4,
-        "lines": 2857,
+        "commits": 5,
+        "lines": 2913,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 4,
-        "lines": 19552,
+        "commits": 5,
+        "lines": 19945,
         "path": "atlas/structure.json"
       },
       {
@@ -348,8 +348,8 @@
         "path": "audiobooker/casting/__init__.py"
       },
       {
-        "commits": 19,
-        "lines": 3432,
+        "commits": 20,
+        "lines": 3444,
         "path": "audiobooker/casting/dialogue.py"
       },
       {
@@ -358,18 +358,18 @@
         "path": "audiobooker/casting/presets.py"
       },
       {
-        "commits": 7,
-        "lines": 532,
+        "commits": 9,
+        "lines": 545,
         "path": "audiobooker/casting/voice_registry.py"
       },
       {
-        "commits": 5,
-        "lines": 354,
+        "commits": 7,
+        "lines": 493,
         "path": "audiobooker/casting/voice_suggester.py"
       },
       {
-        "commits": 39,
-        "lines": 17606,
+        "commits": 41,
+        "lines": 17642,
         "path": "audiobooker/cli.py"
       },
       {
@@ -438,8 +438,8 @@
         "path": "audiobooker/language/pt.py"
       },
       {
-        "commits": 22,
-        "lines": 2670,
+        "commits": 23,
+        "lines": 2682,
         "path": "audiobooker/models.py"
       },
       {
@@ -448,8 +448,8 @@
         "path": "audiobooker/nlp/__init__.py"
       },
       {
-        "commits": 8,
-        "lines": 1161,
+        "commits": 9,
+        "lines": 1165,
         "path": "audiobooker/nlp/booknlp_adapter.py"
       },
       {
@@ -473,18 +473,18 @@
         "path": "audiobooker/parser/__init__.py"
       },
       {
-        "commits": 10,
-        "lines": 2407,
+        "commits": 11,
+        "lines": 2431,
         "path": "audiobooker/parser/docx.py"
       },
       {
-        "commits": 15,
-        "lines": 3344,
+        "commits": 16,
+        "lines": 3365,
         "path": "audiobooker/parser/epub.py"
       },
       {
-        "commits": 13,
-        "lines": 2104,
+        "commits": 14,
+        "lines": 2109,
         "path": "audiobooker/parser/pdf.py"
       },
       {
@@ -493,13 +493,13 @@
         "path": "audiobooker/parser/text.py"
       },
       {
-        "commits": 8,
-        "lines": 967,
+        "commits": 9,
+        "lines": 1001,
         "path": "audiobooker/parser/text_cleaners.py"
       },
       {
-        "commits": 26,
-        "lines": 6981,
+        "commits": 27,
+        "lines": 7074,
         "path": "audiobooker/project.py"
       },
       {
@@ -508,8 +508,8 @@
         "path": "audiobooker/renderer/cache_manifest.py"
       },
       {
-        "commits": 34,
-        "lines": 6912,
+        "commits": 36,
+        "lines": 6969,
         "path": "audiobooker/renderer/engine.py"
       },
       {
@@ -523,23 +523,23 @@
         "path": "audiobooker/renderer/ffmpeg_runner.py"
       },
       {
-        "commits": 10,
-        "lines": 1153,
+        "commits": 11,
+        "lines": 1160,
         "path": "audiobooker/renderer/hash_utils.py"
       },
       {
-        "commits": 14,
-        "lines": 4316,
+        "commits": 15,
+        "lines": 4344,
         "path": "audiobooker/renderer/output.py"
       },
       {
-        "commits": 9,
-        "lines": 154,
+        "commits": 10,
+        "lines": 198,
         "path": "audiobooker/renderer/protocols.py"
       },
       {
-        "commits": 13,
-        "lines": 1107,
+        "commits": 14,
+        "lines": 1143,
         "path": "audiobooker/review.py"
       },
       {
@@ -623,8 +623,8 @@
         "path": "npm/package.json"
       },
       {
-        "commits": 13,
-        "lines": 346,
+        "commits": 14,
+        "lines": 348,
         "path": "pyproject.toml"
       },
       {
@@ -763,8 +763,8 @@
         "path": "tests/test_dry_run_chapter_numbering.py"
       },
       {
-        "commits": 4,
-        "lines": 356,
+        "commits": 5,
+        "lines": 456,
         "path": "tests/test_e2e_smoke.py"
       },
       {
@@ -998,8 +998,8 @@
         "path": "tests/test_wave5_merge.py"
       },
       {
-        "commits": 8,
-        "lines": 768,
+        "commits": 12,
+        "lines": 864,
         "path": "tools/check_ci_policy.py"
       },
       {
@@ -1008,13 +1008,13 @@
         "path": "tools/check_help_accuracy.py"
       },
       {
-        "commits": 7,
-        "lines": 571,
+        "commits": 9,
+        "lines": 633,
         "path": "tools/check_pyright_gate.py"
       },
       {
-        "commits": 5,
-        "lines": 127,
+        "commits": 7,
+        "lines": 163,
         "path": "tools/pyright_baseline.txt"
       },
       {
@@ -1028,9 +1028,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-05T18:15:32.907Z",
+  "generatedAt": "2026-12-06T09:18:30.164Z",
   "generatedFrom": {
-    "commit": "d84a28d4dbc97beb88eafb38e2f186e27085013c"
+    "commit": "930118aa9eab090f38777855a1da06fd4d136a32"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -1044,244 +1044,258 @@
     {
       "a": "README.es.md",
       "b": "README.fr.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "README.hi.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "README.it.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "README.ja.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "README.md",
-      "either": 11,
-      "shared": 8,
-      "strength": 0.727273
+      "either": 12,
+      "shared": 9,
+      "strength": 0.75
     },
     {
       "a": "README.es.md",
       "b": "README.pt-BR.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "README.zh.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.fr.md",
       "b": "README.hi.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.fr.md",
       "b": "README.it.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.fr.md",
       "b": "README.ja.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.fr.md",
       "b": "README.md",
-      "either": 11,
-      "shared": 8,
-      "strength": 0.727273
+      "either": 12,
+      "shared": 9,
+      "strength": 0.75
     },
     {
       "a": "README.fr.md",
       "b": "README.pt-BR.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.fr.md",
       "b": "README.zh.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.hi.md",
       "b": "README.it.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.hi.md",
       "b": "README.ja.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.hi.md",
       "b": "README.md",
-      "either": 11,
-      "shared": 8,
-      "strength": 0.727273
+      "either": 12,
+      "shared": 9,
+      "strength": 0.75
     },
     {
       "a": "README.hi.md",
       "b": "README.pt-BR.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.hi.md",
       "b": "README.zh.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.it.md",
       "b": "README.ja.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.it.md",
       "b": "README.md",
-      "either": 11,
-      "shared": 8,
-      "strength": 0.727273
+      "either": 12,
+      "shared": 9,
+      "strength": 0.75
     },
     {
       "a": "README.it.md",
       "b": "README.pt-BR.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.it.md",
       "b": "README.zh.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.ja.md",
       "b": "README.md",
-      "either": 11,
-      "shared": 8,
-      "strength": 0.727273
+      "either": 12,
+      "shared": 9,
+      "strength": 0.75
     },
     {
       "a": "README.ja.md",
       "b": "README.pt-BR.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.ja.md",
       "b": "README.zh.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "README.md",
       "b": "README.pt-BR.md",
-      "either": 11,
-      "shared": 8,
-      "strength": 0.727273
+      "either": 12,
+      "shared": 9,
+      "strength": 0.75
     },
     {
       "a": "README.md",
       "b": "README.zh.md",
-      "either": 11,
-      "shared": 8,
-      "strength": 0.727273
+      "either": 12,
+      "shared": 9,
+      "strength": 0.75
     },
     {
       "a": "README.pt-BR.md",
       "b": "README.zh.md",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "audiobooker/parser/docx.py",
       "b": "audiobooker/parser/pdf.py",
-      "either": 8,
-      "shared": 4,
-      "strength": 0.5
-    },
-    {
-      "a": "audiobooker/parser/docx.py",
-      "b": "audiobooker/parser/text.py",
-      "either": 8,
-      "shared": 4,
-      "strength": 0.5
+      "either": 9,
+      "shared": 5,
+      "strength": 0.555556
     },
     {
       "a": "audiobooker/parser/epub.py",
       "b": "audiobooker/parser/pdf.py",
-      "either": 9,
-      "shared": 7,
-      "strength": 0.777778
+      "either": 10,
+      "shared": 8,
+      "strength": 0.8
     },
     {
       "a": "audiobooker/parser/epub.py",
       "b": "audiobooker/parser/text.py",
-      "either": 10,
+      "either": 11,
       "shared": 6,
-      "strength": 0.6
+      "strength": 0.545455
     },
     {
       "a": "audiobooker/parser/pdf.py",
       "b": "audiobooker/parser/text.py",
-      "either": 8,
+      "either": 9,
       "shared": 6,
-      "strength": 0.75
+      "strength": 0.666667
     },
     {
       "a": "audiobooker/renderer/cache_manifest.py",
       "b": "audiobooker/renderer/hash_utils.py",
-      "either": 7,
+      "either": 8,
       "shared": 5,
-      "strength": 0.714286
+      "strength": 0.625
+    },
+    {
+      "a": "tools/check_ci_policy.py",
+      "b": "tools/check_pyright_gate.py",
+      "either": 9,
+      "shared": 6,
+      "strength": 0.666667
+    },
+    {
+      "a": "tools/check_ci_policy.py",
+      "b": "tools/pyright_baseline.txt",
+      "either": 9,
+      "shared": 5,
+      "strength": 0.555556
+    },
+    {
+      "a": "tools/check_pyright_gate.py",
+      "b": "tools/pyright_baseline.txt",
+      "either": 6,
+      "shared": 5,
+      "strength": 0.833333
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 49.25,
+    "appliedChangesetLimit": 50,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -1290,16 +1304,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-11-25T08:01:08-05:00",
-    "inScopeFiles": 197,
+    "headDate": "2026-12-06T04:01:27-05:00",
+    "inScopeFiles": 200,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 104,
+    "qualifyingCommits": 110,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-05-29T13:01:08.000Z",
+    "since": "2026-06-09T09:01:27.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
@@ -1315,7 +1329,7 @@
     ],
     "sourceFileReach": 20,
     "sourceFileRise": 25,
-    "sourceFilesReachingStrongFloor": 4,
+    "sourceFilesReachingStrongFloor": 6,
     "strength": 0.5,
     "windowDays": 180
   },

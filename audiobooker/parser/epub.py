@@ -1184,7 +1184,8 @@ def parse_epub(
     if not path.exists():
         raise FileNotFoundError(f"EPUB not found: {path}")
 
-    # Size guard (PARSER-A-001): mirror the PDF/text parsers.
+    # Size guard (PARSER-A-001): mirror the PDF/text parsers. This caps the
+    # COMPRESSED on-disk size; the ZIP-bomb guard below caps what it expands to.
     file_size = path.stat().st_size
     if file_size > _MAX_EPUB_FILE_BYTES:
         size_mb = file_size / (1024 * 1024)
@@ -1192,6 +1193,14 @@ def parse_epub(
             f"EPUB file is too large ({size_mb:.1f} MB, limit is 200 MB). "
             "Consider splitting the EPUB into smaller parts."
         )
+
+    # Session 5: fail-closed ZIP-bomb guard. An EPUB is a ZIP container, and
+    # ebooklib decompresses entries eagerly — inspect the central directory via
+    # stdlib zipfile BEFORE read_epub so a crafted archive cannot exhaust memory
+    # between the byte cap above and the first read.
+    from audiobooker.parser.zip_guard import check_zip_safety
+
+    check_zip_safety(path, label="EPUB")
 
     # F-CORE-B-003: Wrap read_epub with error handling for corrupt/DRM files
     from zipfile import BadZipFile

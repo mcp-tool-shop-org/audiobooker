@@ -263,6 +263,45 @@ _NUMERIC_VALIDATORS: dict[str, Callable[[str, Any, str, str], None]] = {
 #   lexicon  -> str path to a pronunciation lexicon (import_lexicon)
 _SECTION_KEYS: frozenset[str] = frozenset({"book", "casting", "lexicon"})
 
+
+# ---------------------------------------------------------------------------
+# Session 5 (embedded-service hardening): the project-local trust boundary.
+#
+# A ``.audiobookerrc`` / ``[tool.audiobooker]`` table travels WITH the book —
+# it is checked into the same repo, unzipped from the same download, or handed
+# over by whoever supplied the manuscript. In an embedded/service context that
+# makes a project-local config an UNTRUSTED input, exactly like the book file
+# itself. Most config keys are harmless formatting preferences (language,
+# bitrate, pauses, speed). A handful are not: they choose which TTS engine code
+# to import, how many worker processes/threads to spawn, whether to shell out
+# to BookNLP, whether to write extra on-disk caches, or which external files to
+# load. Those must not be honored from a config the end user did not author.
+#
+# ``trust_project_config`` (default False) gates exactly those keys. The user's
+# own ``~/.audiobookerrc`` is ALWAYS trusted — the user authored it — so only
+# the project-local layer is filtered; safe preferences in a project-local
+# config still apply untouched.
+# ---------------------------------------------------------------------------
+
+# Canonical ProjectConfig fields that change HOW or WHERE code runs (engine
+# selection, parallelism / worker counts, subprocess invocation, extra on-disk
+# caches) rather than merely how the audio is formatted. Keyed by the CANONICAL
+# field name (post-alias-resolution), so a friendly alias ("workers",
+# "parallel", "booknlp") is gated the same as the canonical key.
+_PRIVILEGED_FIELDS: frozenset[str] = frozenset({
+    "tts_engine",        # imports a third-party engine entry-point (code exec)
+    "compile_workers",   # number of worker processes/threads to spawn
+    "parallel_compile",  # enables parallel compilation
+    "booknlp_mode",      # may load/shell out to the BookNLP model/subprocess
+    "utterance_cache",   # extra renderer-owned on-disk cache writes
+})
+
+# Structured section keys that point at EXTERNAL files loaded from disk
+# (a casting JSON, a pronunciation lexicon). A project-local config choosing
+# these can make the tool read an arbitrary attacker-chosen path. ``book`` is
+# pure metadata (title/author/...) and stays trusted.
+_PRIVILEGED_SECTION_KEYS: frozenset[str] = frozenset({"casting", "lexicon"})
+
 # Config file base names.
 _PROJECT_RC_NAME = ".audiobookerrc"
 _PYPROJECT_NAME = "pyproject.toml"
@@ -530,6 +569,44 @@ def _map_table(
 # ---------------------------------------------------------------------------
 
 
+def _gate_project_privileged(
+    mapped: dict[str, Any],
+    origin: str,
+    ignored_out: Optional[list[dict[str, Optional[str]]]] = None,
+) -> dict[str, Any]:
+    """Drop privileged keys from an UNtrusted project-local config layer (S5).
+
+    Returns a new dict with every privileged field / section key removed, and
+    logs one warning per dropped key naming the key, its source file, and how
+    to opt in. Safe formatting preferences pass through untouched.
+
+    Called ONLY for the project-local layer and ONLY when
+    ``trust_project_config`` is False; the user's own ``~/.audiobookerrc`` is
+    never filtered (the user authored it). Each dropped key is appended to
+    ``ignored_out`` when given, so a caller (a ``config`` command, a warning
+    banner) can surface it without the logging module being configured.
+    """
+    kept: dict[str, Any] = {}
+    for key, value in mapped.items():
+        if key in _PRIVILEGED_FIELDS or key in _PRIVILEGED_SECTION_KEYS:
+            message = (
+                f"Ignoring privileged project-local config key {key!r} in "
+                f"{origin}: it can change how or where code runs (TTS engine, "
+                f"worker count, parallelism, BookNLP, caches, or external file "
+                f"paths) and is not trusted from a project-local config. Pass "
+                f"--trust-project-config (CLI) or trust_project_config=True to "
+                f"apply it."
+            )
+            logger.warning("%s", message)
+            if ignored_out is not None:
+                ignored_out.append(
+                    {"key": key, "origin": origin, "message": message}
+                )
+            continue
+        kept[key] = value
+    return kept
+
+
 @dataclasses.dataclass(frozen=True)
 class ConfigReport:
     """What ``load_config`` resolved, and everything it had to ignore.
@@ -549,11 +626,20 @@ class ConfigReport:
         unknown_keys: One entry per ignored key, each with ``key``,
             ``origin`` (the file it came from), ``suggestion`` (nearest valid
             key, or None) and a ready-to-print ``message``.
+        ignored_privileged: Session 5. One entry per PRIVILEGED project-local
+            key that was dropped because ``trust_project_config`` was False —
+            each with ``key``, ``origin`` and a ready-to-print ``message``.
+            Empty when the project config is trusted or sets no privileged
+            keys. These are distinct from ``unknown_keys``: the key IS a real
+            setting, it was refused on trust grounds, not spelling.
     """
 
     values: dict[str, Any]
     sources: dict[str, Optional[str]]
     unknown_keys: list[dict[str, Optional[str]]]
+    ignored_privileged: list[dict[str, Optional[str]]] = dataclasses.field(
+        default_factory=list
+    )
 
     @property
     def any_source(self) -> bool:
@@ -561,7 +647,11 @@ class ConfigReport:
         return any(self.sources.values())
 
 
-def load_config_report(source_path: Optional[str | Path] = None) -> ConfigReport:
+def load_config_report(
+    source_path: Optional[str | Path] = None,
+    *,
+    trust_project_config: bool = False,
+) -> ConfigReport:
     """``load_config`` plus provenance and a list of the keys it ignored.
 
     Same resolution, same precedence, same pure-read guarantee. Use this
@@ -572,26 +662,50 @@ def load_config_report(source_path: Optional[str | Path] = None) -> ConfigReport
     Args:
         source_path: The book source being processed (file or folder), used
             to anchor project-local discovery. None anchors at the CWD.
+        trust_project_config: Session 5. When False (default) privileged keys
+            (engine/workers/parallelism/BookNLP/caches and external-path
+            section keys) in a PROJECT-LOCAL config are refused and reported
+            on ``ignored_privileged``. The user's own ``~/.audiobookerrc`` is
+            always trusted. Pass True to honor a project-local config in full.
 
     Returns:
         A :class:`ConfigReport`.
     """
     unknown: list[dict[str, Optional[str]]] = []
-    values = _load_config_impl(source_path, unknown_out=unknown)
+    ignored: list[dict[str, Optional[str]]] = []
+    values = _load_config_impl(
+        source_path,
+        trust_project_config=trust_project_config,
+        unknown_out=unknown,
+        ignored_out=ignored,
+    )
     return ConfigReport(
         values=values,
         sources=find_config_files(source_path),
         unknown_keys=unknown,
+        ignored_privileged=ignored,
     )
 
 
-def load_config(source_path: Optional[str | Path] = None) -> dict[str, Any]:
+def load_config(
+    source_path: Optional[str | Path] = None,
+    *,
+    trust_project_config: bool = False,
+) -> dict[str, Any]:
     """Resolve audiobooker config with project-local > user precedence.
 
     Args:
         source_path: The book source being processed (file or folder). Used to
             anchor project-local discovery. None anchors at the current
             working directory.
+        trust_project_config: Session 5. When False (default) privileged keys
+            (``tts_engine``, ``compile_workers``, ``parallel_compile``,
+            ``booknlp_mode``, ``utterance_cache``, and the external-path
+            section keys ``casting`` / ``lexicon``) coming from a
+            PROJECT-LOCAL ``.audiobookerrc`` / ``[tool.audiobooker]`` table are
+            ignored with a warning. Safe formatting preferences and the user's
+            own ``~/.audiobookerrc`` are unaffected. Pass True to trust a
+            project-local config in full.
 
     Returns:
         A flat dict of ProjectConfig-compatible keys (output_format,
@@ -606,18 +720,24 @@ def load_config(source_path: Optional[str | Path] = None) -> dict[str, Any]:
 
     Side effects: none. This is a pure read.
     """
-    return _load_config_impl(source_path)
+    return _load_config_impl(source_path, trust_project_config=trust_project_config)
 
 
 def _load_config_impl(
     source_path: Optional[str | Path] = None,
     *,
+    trust_project_config: bool = False,
     unknown_out: Optional[list[dict[str, Optional[str]]]] = None,
+    ignored_out: Optional[list[dict[str, Optional[str]]]] = None,
 ) -> dict[str, Any]:
     """Shared resolution behind ``load_config`` and ``load_config_report``.
 
     ``unknown_out``, when given, collects one entry per ignored key across
     every layer that was read (see ``_describe_unknown_key``).
+
+    ``ignored_out``, when given, collects one entry per PRIVILEGED project-local
+    key dropped because ``trust_project_config`` is False (see
+    ``_gate_project_privileged``).
     """
     base = _base_dir(source_path)
 
@@ -636,11 +756,13 @@ def _load_config_impl(
     # in the nearest pyproject.toml. A repo that has both gets the rc file
     # (the more specific, intentional choice).
     project_layer: dict[str, Any] = {}
+    project_origin: Optional[str] = None
     project_rc = _find_project_rc(base)
     if project_rc is not None:
         data = _read_toml(project_rc)
         if data:
-            project_layer = _map_table(data, str(project_rc), unknown_out)
+            project_origin = str(project_rc)
+            project_layer = _map_table(data, project_origin, unknown_out)
     else:
         pyproject = _find_pyproject(base)
         if pyproject is not None:
@@ -648,9 +770,20 @@ def _load_config_impl(
             tool = data.get("tool") if isinstance(data, dict) else None
             table = tool.get("audiobooker") if isinstance(tool, dict) else None
             if isinstance(table, dict):
-                project_layer = _map_table(
-                    table, f"{pyproject} [tool.audiobooker]", unknown_out
-                )
+                project_origin = f"{pyproject} [tool.audiobooker]"
+                project_layer = _map_table(table, project_origin, unknown_out)
+
+    # --- Session 5: gate privileged project-local keys ---------------------
+    # The project-local layer is untrusted by default (it travels with the
+    # book). Numeric/enum VALIDATION already happened in _map_table above, so
+    # a privileged-but-malformed value still raises there naming the file; here
+    # we drop the (well-formed) privileged keys so an untrusted config cannot
+    # choose the engine, worker count, BookNLP mode, caches, or external paths.
+    # The user's ~/.audiobookerrc (user_layer) is never filtered.
+    if project_layer and not trust_project_config and project_origin is not None:
+        project_layer = _gate_project_privileged(
+            project_layer, project_origin, ignored_out
+        )
 
     # --- merge: project-local wins key-by-key ------------------------------
     merged: dict[str, Any] = dict(user_layer)

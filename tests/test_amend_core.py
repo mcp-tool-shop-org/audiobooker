@@ -358,7 +358,10 @@ class TestConfigFileLoadTimeValidation:
         rc = tmp_path / ".audiobookerrc"
         rc.write_text("workers = 2\nwpm = 175\n", encoding="utf-8")
 
-        cfg = load_config(src)
+        # Session 5: `workers` (-> compile_workers) is a PRIVILEGED key, gated
+        # out of an untrusted project-local config. This test intentionally
+        # exercises a privileged key applying, so it opts in with trust.
+        cfg = load_config(src, trust_project_config=True)
         assert cfg["compile_workers"] == 2
         assert cfg["estimated_wpm"] == 175
 
