@@ -166,6 +166,18 @@ def check_ci_yml() -> None:
     if "check_pyright_gate.py" not in text:
         fail("ci.yml: typecheck does not invoke tools/check_pyright_gate.py")
 
+    # `|| true` inside a ci.yml run block swallows a non-zero exit, greening the
+    # step no matter what failed. The `Test CLI` step used to carry it on
+    # `audiobooker voices --help` and `audiobooker new --help`, so a broken
+    # subcommand wiring exited non-zero and CI still passed. Planted-RED: any
+    # `|| true` in a run block fails this gate.
+    for lineno, line in _run_block_bodies(text):
+        if re.search(r"\|\|\s*true\b", line):
+            fail(
+                f"ci.yml:{lineno}: `|| true` in a run block swallows a non-zero "
+                "exit (a failing command would green the step)"
+            )
+
     # dep-audit is the supply-chain gate. Two edits would silently weaken it
     # without ever turning the job RED, so Planted-RED both:
     #   1. Dropping --strict lets an unresolvable dependency count as a skip

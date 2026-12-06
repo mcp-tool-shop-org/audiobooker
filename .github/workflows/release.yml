@@ -73,6 +73,52 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Windows console smoke guard. The product ships to Windows users whose
+  # console defaults to a legacy ANSI code page (cp1252), where printing a
+  # character outside that page raises UnicodeEncodeError and aborts a render.
+  # This job runs the base package (`pip install .`, no [render] — fast, no
+  # heavy ML deps) under PYTHONIOENCODING=cp1252 and drives the two surfaces
+  # that actually write to that console: the CLI --help screens and
+  # RenderProgressTracker's status/summary lines. A regression there turns
+  # this job RED on the release run.
+  #
+  # Deliberately NOT wired into the required per-push/PR CI (ci.yml), and
+  # deliberately NOT a `needs:` of publish: Windows runners bill at 2x, and
+  # the existing release.yml dependency chain (publish needs preflight,
+  # publish-npm needs [preflight, publish]) is pinned by tools/check_ci_policy.py
+  # — rewriting publish's `needs` to add this job would trip that gate. Gating
+  # on `github.event_name == 'release'` keeps it off routine push/PR CI and
+  # off the workflow_dispatch no-op, so it costs Windows minutes only on an
+  # actual publish.
+  windows-smoke:
+    if: ${{ github.event_name == 'release' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install base package (no [render])
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+
+      # cp1252 is the legacy Windows console code page where an out-of-page
+      # character raises UnicodeEncodeError. Forcing it here reproduces the
+      # failing console locally on the runner instead of hoping the default is
+      # UTF-8. No `|| true`: each command's exit code must stand on its own.
+      - name: CLI + console smoke under cp1252
+        shell: bash
+        env:
+          PYTHONIOENCODING: cp1252
+        run: |
+          audiobooker --help
+          audiobooker new --help
+          python -c "from audiobooker.renderer.progress import RenderProgressTracker; t = RenderProgressTracker(total_chapters=2); t.start_chapter(0, 'Chapter 1', word_count=100); t.finish_chapter(0, 1.0); t.mark_cached(1, 'Chapter 2'); print(t.summary()); print(t.format_chapter_status(0, 'Chapter 1'))"
+
   publish:
     # Only on a real release — workflow_dispatch has no release tag to check
     # against pyproject.toml, and dispatching this job from an arbitrary ref
