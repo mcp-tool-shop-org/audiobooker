@@ -4,9 +4,10 @@
 
 | Version | Supported |
 |---------|-----------|
-| 3.0.x   | Yes       |
-| 2.x     | No — upgrade to 3.0.x |
-| 1.x     | No — upgrade to 3.0.x |
+| 3.1.x   | Yes       |
+| 3.0.x   | No — upgrade to 3.1.x |
+| 2.x     | No — upgrade to 3.1.x |
+| 1.x     | No — upgrade to 3.1.x |
 | < 1.0   | No        |
 
 This table had no row for the 2.x line at all while 2.1.1 was the published

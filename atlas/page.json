@@ -34,56 +34,32 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 3,
+      "added": 13,
       "assigned": 0,
-      "changed": 41,
+      "changed": 5,
       "moved": 0,
-      "parts": 5,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also checks tools/.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "tools/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Deploy site to GitHub Pages now also starts on a pull request to main touching 2 paths.",
-        "subjects": [
-          ".github/workflows/pages.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Release now also runs audiobooker/cli.py and audiobooker/renderer/progress.py.",
-        "subjects": [
-          ".github/workflows/release.yml",
-          "audiobooker/cli.py",
-          "audiobooker/renderer/progress.py"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "3 files added and 41 changed content, across 5 parts.",
+        "sentence": "Nothing structural changed since 2026-12-06; 13 files added and 5 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "d84a28d4dbc97beb88eafb38e2f186e27085013c",
-      "generatedAt": "2026-12-05T18:15:32.907Z"
+      "commit": "930118aa9eab090f38777855a1da06fd4d136a32",
+      "generatedAt": "2026-12-06T09:18:30.164Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
       "a": "audiobooker/parser/epub.py",
       "b": "audiobooker/parser/pdf.py",
-      "either": 10,
+      "either": 11,
       "partLabels": [
         "audiobooker",
         "audiobooker"
@@ -93,22 +69,7 @@
         "audiobooker"
       ],
       "relation": "inside",
-      "shared": 8
-    },
-    {
-      "a": "audiobooker/parser/pdf.py",
-      "b": "audiobooker/parser/text.py",
-      "either": 9,
-      "partLabels": [
-        "audiobooker",
-        "audiobooker"
-      ],
-      "parts": [
-        "audiobooker",
-        "audiobooker"
-      ],
-      "relation": "inside",
-      "shared": 6
+      "shared": 9
     },
     {
       "a": "tools/check_ci_policy.py",
@@ -143,7 +104,7 @@
     {
       "a": "audiobooker/parser/docx.py",
       "b": "audiobooker/parser/pdf.py",
-      "either": 9,
+      "either": 10,
       "partLabels": [
         "audiobooker",
         "audiobooker"
@@ -153,7 +114,22 @@
         "audiobooker"
       ],
       "relation": "inside",
-      "shared": 5
+      "shared": 6
+    },
+    {
+      "a": "audiobooker/parser/pdf.py",
+      "b": "audiobooker/parser/text.py",
+      "either": 10,
+      "partLabels": [
+        "audiobooker",
+        "audiobooker"
+      ],
+      "parts": [
+        "audiobooker",
+        "audiobooker"
+      ],
+      "relation": "inside",
+      "shared": 6
     }
   ],
   "changesTogetherNote": [
@@ -161,9 +137,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 6 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "930118aa9eab090f38777855a1da06fd4d136a32",
+  "commit": "756bed4c50c2ca4fbfc504c1e1dd7a91a3e2d4e3",
   "defaultBranch": "main",
-  "derived": "10 parts, mostly Python (134 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 7 doors; CI and Publish to GHCR each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.",
+  "derived": "10 parts, mostly Python (147 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 7 doors; CI and Publish to GHCR each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.",
   "doors": [
     {
       "checks": [
@@ -188,7 +164,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 83
+          "files": 96
         },
         {
           "boundary": "tools",
@@ -219,7 +195,7 @@
         "tools/check_pyright_gate.py"
       ],
       "runsCount": 20,
-      "runsMore": 99,
+      "runsMore": 112,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -467,7 +443,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-06T09:18:30.164Z",
+  "generatedAt": "2026-12-06T10:10:58.376Z",
   "limits": [
     "14 import sites name a declared dependency that shares its name with a local module (docx); they are read as the dependency, which is not in this repository.",
     "7 imports could not be resolved: `audiobooker/cli.py` imports a path built at run time, twice; `audiobooker/language/profile.py` imports a path built at run time; `tests/test_feat_f5_cli.py` imports a path built at run time; and 3 more.",
@@ -669,9 +645,9 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 83,
+  "testFiles": 96,
   "testedBy": {
-    "audiobooker": 78,
+    "audiobooker": 91,
     "examples": 0,
     "tools": 0
   },

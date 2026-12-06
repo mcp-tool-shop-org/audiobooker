@@ -17,7 +17,7 @@
           "path": ".github/release.yml"
         },
         {
-          "hash": "15ba231783f42a9013bbc5d6e2c116ae762c35b68231d4f6e09d2fdffa212e35",
+          "hash": "7654a64380856e97e200995b9fff9ec27adc4cf25ce3e3f5411fdea3d2b1c138",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -10166,7 +10166,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 78,
+      "testedBy": 91,
       "unresolvedNamed": [
         {
           "path": "audiobooker/cli.py",
@@ -10309,7 +10309,7 @@
           "sequences": []
         },
         {
-          "hash": "6b33d00f87f0390865c53422c075dd8f498b43f571cd0a1401de160cf6fd1c67",
+          "hash": "9cdb5d2f6a62a34cc97560babd77d356cdcbedeaeeacadf9e16f14003446931e",
           "path": "npm/package.json"
         }
       ],
@@ -10366,7 +10366,7 @@
           "path": ".pre-commit-config.yaml"
         },
         {
-          "hash": "24d7eede112ba7f85989b70005cedb13bee3c2558ce43c7b2022574b184a7c25",
+          "hash": "dd3f5ba6a56181f5241db9b64da235e5a8587f39b8f78b21ea6c1eacc0d138d0",
           "path": "CHANGELOG.md"
         },
         {
@@ -10426,7 +10426,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "d13ce71fdff80c41884ef40faa4c8c557b5abb0a512720dcffaa1f2a3a0faeed",
+          "hash": "c55f430db4934cf3c4c7361dc1d59dae922918c3d4251c33ffd0d72034476f7d",
           "path": "SECURITY.md"
         },
         {
@@ -10442,7 +10442,7 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "d16b903fca3f22d3707fe15adea9592cabfd62f1bc609e42152c3e5f770ef717",
+          "hash": "2766b1e1fa3c01e985f1298ad427142431b9925cbee2e9f22e9bdbd48ad48c4e",
           "path": "pyproject.toml"
         }
       ],
@@ -12011,6 +12011,302 @@
           "pytestStyle": true
         },
         {
+          "exports": [
+            "isolated_presets"
+          ],
+          "hash": "1510f79498acd684a45c4b98df2f5780f0e1fab4671d3aea24b11e3465afc75b",
+          "importOrder": [
+            "audiobooker/casting/__init__.py",
+            "audiobooker/casting/presets.py",
+            "audiobooker/casting/dialogue.py",
+            "audiobooker/casting/voice_registry.py",
+            "audiobooker/casting/voice_suggester.py",
+            "audiobooker/language/__init__.py",
+            "audiobooker/models.py",
+            "audiobooker/project.py"
+          ],
+          "importsFiles": [
+            "audiobooker/casting/__init__.py",
+            "audiobooker/casting/dialogue.py",
+            "audiobooker/casting/presets.py",
+            "audiobooker/casting/voice_registry.py",
+            "audiobooker/casting/voice_suggester.py",
+            "audiobooker/language/__init__.py",
+            "audiobooker/models.py",
+            "audiobooker/project.py"
+          ],
+          "path": "tests/test_s6_casting.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "572a60d5025b67eb73fd038db2750ba7fb6f562a840de8552dbada0c15b43416",
+          "importOrder": [
+            "audiobooker/cli.py",
+            "audiobooker/project.py",
+            "audiobooker/casting/presets.py",
+            "audiobooker/renderer/cache_manifest.py"
+          ],
+          "importsFiles": [
+            "audiobooker/casting/presets.py",
+            "audiobooker/cli.py",
+            "audiobooker/project.py",
+            "audiobooker/renderer/cache_manifest.py"
+          ],
+          "path": "tests/test_s6_cli_extra.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "preset_dir"
+          ],
+          "hash": "ea57cd772fd4bd4a244c1a10a16a9f53cbc25a787194cbf2f516ebba7a4cc1cf",
+          "importOrder": [
+            "audiobooker/__init__.py",
+            "audiobooker/cli.py",
+            "audiobooker/project.py",
+            "audiobooker/casting/__init__.py",
+            "audiobooker/casting/presets.py"
+          ],
+          "importsFiles": [
+            "audiobooker/__init__.py",
+            "audiobooker/casting/__init__.py",
+            "audiobooker/casting/presets.py",
+            "audiobooker/cli.py",
+            "audiobooker/project.py"
+          ],
+          "path": "tests/test_s6_cli_final.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "28c6fd50f5c17cfb35feb51609c1570aab866d00cb7df04be98dffd36b54bb3a",
+          "importsFiles": [
+            "audiobooker/cli.py",
+            "audiobooker/project.py",
+            "audiobooker/renderer/__init__.py",
+            "audiobooker/renderer/cache_manifest.py"
+          ],
+          "path": "tests/test_s6_cli_more.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "b2f1a9c12c1d6fe3cad5916dcb25bbabd81cd8ba1f5e5c6d04253d2ec3170c1e",
+          "importsFiles": [
+            "audiobooker/__init__.py",
+            "audiobooker/cli.py"
+          ],
+          "path": "tests/test_s6_cli_render.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "fb51c1bd2774653927a096b178828b94e3c4a051a3c51b7d9753786afec03a52",
+          "importsFiles": [
+            "audiobooker/cli.py",
+            "audiobooker/project.py"
+          ],
+          "path": "tests/test_s6_cli_setup.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "4df0bacd66117a14ddc7d15aaf7d297c3d0ba65509a8e75bb42e867dee6ef805",
+          "importOrder": [
+            "audiobooker/errors.py",
+            "audiobooker/models.py",
+            "audiobooker/project.py",
+            "audiobooker/parser/text_cleaners.py",
+            "audiobooker/language/profile.py",
+            "audiobooker/casting/voice_registry.py",
+            "audiobooker/renderer/engine.py",
+            "audiobooker/config_file.py",
+            "audiobooker/review.py",
+            "audiobooker/shell_quote.py"
+          ],
+          "importsFiles": [
+            "audiobooker/casting/voice_registry.py",
+            "audiobooker/config_file.py",
+            "audiobooker/errors.py",
+            "audiobooker/language/profile.py",
+            "audiobooker/models.py",
+            "audiobooker/parser/text_cleaners.py",
+            "audiobooker/project.py",
+            "audiobooker/renderer/engine.py",
+            "audiobooker/review.py",
+            "audiobooker/shell_quote.py"
+          ],
+          "path": "tests/test_s6_deep.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "aa234ef1435171206a25b5e6512312a32634baa43aab4c6bfc6efc7e1bf0ac79",
+          "importOrder": [
+            "audiobooker/models.py",
+            "audiobooker/language/profile.py",
+            "audiobooker/nlp/normalizer.py",
+            "audiobooker/nlp/emotion.py",
+            "audiobooker/nlp/booknlp_adapter.py",
+            "audiobooker/nlp/speaker_resolver.py"
+          ],
+          "importsFiles": [
+            "audiobooker/language/profile.py",
+            "audiobooker/models.py",
+            "audiobooker/nlp/booknlp_adapter.py",
+            "audiobooker/nlp/emotion.py",
+            "audiobooker/nlp/normalizer.py",
+            "audiobooker/nlp/speaker_resolver.py"
+          ],
+          "path": "tests/test_s6_nlp.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "a94e6459dcd18839201980d1f9653ecb1595d1800e5f1db83111514a105b4ce8",
+          "importOrder": [
+            "audiobooker/parser/epub.py",
+            "audiobooker/parser/text.py",
+            "audiobooker/language/profile.py",
+            "audiobooker/parser/text_cleaners.py",
+            "audiobooker/models.py",
+            "audiobooker/parser/__init__.py",
+            "audiobooker/parser/pdf.py",
+            "audiobooker/parser/docx.py",
+            "audiobooker/__init__.py",
+            "audiobooker/formats.py"
+          ],
+          "importsFiles": [
+            "audiobooker/__init__.py",
+            "audiobooker/formats.py",
+            "audiobooker/language/profile.py",
+            "audiobooker/models.py",
+            "audiobooker/parser/__init__.py",
+            "audiobooker/parser/docx.py",
+            "audiobooker/parser/epub.py",
+            "audiobooker/parser/pdf.py",
+            "audiobooker/parser/text.py",
+            "audiobooker/parser/text_cleaners.py"
+          ],
+          "path": "tests/test_s6_parser.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "7db997cfa240bfff0063b5f781d4d08ecd36bc3b798a1047f34f0e0a40e007fe",
+          "importOrder": [
+            "audiobooker/errors.py",
+            "audiobooker/models.py",
+            "audiobooker/project.py",
+            "audiobooker/casting/dialogue.py"
+          ],
+          "importsFiles": [
+            "audiobooker/casting/dialogue.py",
+            "audiobooker/errors.py",
+            "audiobooker/models.py",
+            "audiobooker/project.py"
+          ],
+          "path": "tests/test_s6_project.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "d83096eb047b8fc9f8de7676ad02fd16b4af2bab1d4d77b622d9ded96f5e2a91",
+          "importOrder": [
+            "audiobooker/models.py",
+            "audiobooker/renderer/__init__.py",
+            "audiobooker/renderer/cache_manifest.py",
+            "audiobooker/renderer/hash_utils.py",
+            "audiobooker/renderer/progress.py",
+            "audiobooker/renderer/failure_report.py",
+            "audiobooker/renderer/protocols.py",
+            "audiobooker/renderer/ffmpeg_runner.py",
+            "audiobooker/renderer/engine.py",
+            "tests/fakes/fake_tts.py",
+            "audiobooker/renderer/output.py"
+          ],
+          "importsFiles": [
+            "audiobooker/models.py",
+            "audiobooker/renderer/__init__.py",
+            "audiobooker/renderer/cache_manifest.py",
+            "audiobooker/renderer/engine.py",
+            "audiobooker/renderer/failure_report.py",
+            "audiobooker/renderer/ffmpeg_runner.py",
+            "audiobooker/renderer/hash_utils.py",
+            "audiobooker/renderer/output.py",
+            "audiobooker/renderer/progress.py",
+            "audiobooker/renderer/protocols.py",
+            "tests/fakes/fake_tts.py"
+          ],
+          "path": "tests/test_s6_renderer.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "cb8820a948604ec38504ac6aa811a275a241dd700b8ac15131506f85b87de7c3",
+          "importOrder": [
+            "audiobooker/parser/epub.py",
+            "audiobooker/parser/__init__.py",
+            "audiobooker/language/profile.py",
+            "audiobooker/parser/text.py",
+            "audiobooker/parser/text_cleaners.py",
+            "audiobooker/casting/dialogue.py",
+            "audiobooker/models.py",
+            "audiobooker/nlp/booknlp_adapter.py",
+            "audiobooker/nlp/speaker_resolver.py"
+          ],
+          "importsFiles": [
+            "audiobooker/casting/dialogue.py",
+            "audiobooker/language/profile.py",
+            "audiobooker/models.py",
+            "audiobooker/nlp/booknlp_adapter.py",
+            "audiobooker/nlp/speaker_resolver.py",
+            "audiobooker/parser/__init__.py",
+            "audiobooker/parser/epub.py",
+            "audiobooker/parser/text.py",
+            "audiobooker/parser/text_cleaners.py"
+          ],
+          "path": "tests/test_s6_topup.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "649e3b125512d593668d95d80bccf67d31266e00cb5a89e05ce57411aab094fd",
+          "importOrder": [
+            "audiobooker/models.py",
+            "audiobooker/project.py",
+            "audiobooker/parser/pdf.py",
+            "audiobooker/renderer/engine.py",
+            "audiobooker/casting/__init__.py",
+            "audiobooker/casting/presets.py",
+            "audiobooker/renderer/cache_manifest.py",
+            "audiobooker/renderer/__init__.py",
+            "audiobooker/casting/voice_suggester.py",
+            "audiobooker/config_file.py",
+            "audiobooker/__init__.py",
+            "audiobooker/nlp/normalizer.py"
+          ],
+          "importsFiles": [
+            "audiobooker/__init__.py",
+            "audiobooker/casting/__init__.py",
+            "audiobooker/casting/presets.py",
+            "audiobooker/casting/voice_suggester.py",
+            "audiobooker/config_file.py",
+            "audiobooker/models.py",
+            "audiobooker/nlp/normalizer.py",
+            "audiobooker/parser/pdf.py",
+            "audiobooker/project.py",
+            "audiobooker/renderer/__init__.py",
+            "audiobooker/renderer/cache_manifest.py",
+            "audiobooker/renderer/engine.py"
+          ],
+          "path": "tests/test_s6_topup2.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
           "hash": "0d26b1158ad5e8080701859b1c0b430040349b30bf42e17d89f5233e574e051c",
           "importOrder": [
             "audiobooker/__init__.py",
@@ -12840,7 +13136,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 83
+          "files": 96
         },
         {
           "boundary": "tools",
@@ -13000,7 +13296,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 83,
+          "files": 96,
           "job": "ci",
           "junit": true,
           "runner": "pytest",
@@ -13913,8 +14209,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "930118aa9eab090f38777855a1da06fd4d136a32",
-    "tracked": 195
+    "commit": "756bed4c50c2ca4fbfc504c1e1dd7a91a3e2d4e3",
+    "tracked": 208
   },
   "landings": [
     {
@@ -14176,7 +14472,7 @@
       "path": "npm/package.json",
       "role": "other",
       "roleFrom": "no workspace lists it and no install step Atlas reads runs in its directory",
-      "version": "3.0.1"
+      "version": "3.1.0"
     },
     {
       "name": "site",
@@ -14251,11 +14547,11 @@
       "name": "@mcptoolshop/audiobooker",
       "purl": "pkg:npm/%40mcptoolshop/audiobooker",
       "repository": "https://github.com/mcp-tool-shop-org/audiobooker",
-      "version": "3.0.1"
+      "version": "3.1.0"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 83,
+  "testFiles": 96,
   "unassigned": []
 }
