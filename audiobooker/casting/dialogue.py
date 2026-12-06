@@ -1467,6 +1467,9 @@ def compile_chapter(
                 # [X, X] and make the next alternation guess return X.
                 is_continuation = seg_index in continuations and carried is not None
                 if is_continuation:
+                    # is_continuation already implies carried is not None; assert
+                    # the invariant so the unpacked speaker narrows to str.
+                    assert carried is not None
                     speaker, emotion, attribution_source, confidence = carried
                     # The tag usually hangs off the FRONT half, but not
                     # always: in "—Ese hombre —el que viste ayer— vino otra
@@ -1479,7 +1482,14 @@ def compile_chapter(
                             para, start, end, casting, profile=profile,
                         )
                         if back[0] is not None and back[3] > confidence:
-                            speaker, emotion, attribution_source, confidence = back
+                            # Index assignment preserves the back[0] is-not-None
+                            # narrowing that tuple unpacking would discard.
+                            speaker = back[0]
+                            emotion, attribution_source, confidence = (
+                                back[1],
+                                back[2],
+                                back[3],
+                            )
                             if carried_utterance is not None:
                                 carried_utterance.speaker = speaker
                                 carried_utterance.attribution_source = (

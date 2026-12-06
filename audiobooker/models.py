@@ -806,9 +806,9 @@ class CastingTable:
         self,
         name: str,
         voice: str,
-        emotion: Optional[str] = UNSET,
-        description: Optional[str] = UNSET,
-        speed: float = UNSET,
+        emotion: Optional[str] | _Unset = UNSET,
+        description: Optional[str] | _Unset = UNSET,
+        speed: float | _Unset = UNSET,
     ) -> Character:
         """
         Assign a voice to a character.
@@ -848,9 +848,9 @@ class CastingTable:
             char = Character(
                 name=name,
                 voice=voice,
-                emotion=None if emotion is UNSET else emotion,
-                description=None if description is UNSET else description,
-                speed=1.0 if speed is UNSET else speed,
+                emotion=None if isinstance(emotion, _Unset) else emotion,
+                description=None if isinstance(description, _Unset) else description,
+                speed=1.0 if isinstance(speed, _Unset) else speed,
             )
         else:
             # dataclasses.replace() copies every field NOT named in

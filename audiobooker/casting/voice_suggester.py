@@ -16,7 +16,7 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import Optional, Protocol, runtime_checkable
+from typing import Optional, Protocol, TypedDict, runtime_checkable
 
 from audiobooker.language.profile import LanguageProfile, get_profile
 from audiobooker.models import CastingTable
@@ -92,8 +92,15 @@ _ARCHETYPE_KEYWORDS: dict[str, str] = {
     "guard": "powerful",
 }
 
+class _StylePreference(TypedDict):
+    """A style preference's tag-overlap bonus set and its style label."""
+
+    tags_bonus: set[str]
+    style: str
+
+
 # Map age/archetype style preferences to voice style bonuses
-_STYLE_PREFERENCE: dict[str, dict[str, float]] = {
+_STYLE_PREFERENCE: dict[str, _StylePreference] = {
     "young": {"tags_bonus": {"young", "energetic"}, "style": "expressive"},
     "old": {"tags_bonus": {"deep", "authoritative"}, "style": "calm"},
     "commanding": {"tags_bonus": {"commanding", "authoritative", "deep"}, "style": "powerful"},

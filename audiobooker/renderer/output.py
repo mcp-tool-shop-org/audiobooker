@@ -495,7 +495,7 @@ def _plan_loudnorm_args(
     base = profile["loudnorm"]
     measured = _measure_loudnorm_input(input_args, base, runner=runner)
     measured_filter = _loudnorm_second_pass_filter(base, measured) if measured else None
-    if measured_filter:
+    if measured and measured_filter:
         logger.info(
             f"ASSEMBLY_NORMALIZE: two-pass loudnorm "
             f"(profile={profile_name}, measured I={measured.get('input_i')})"
@@ -794,7 +794,7 @@ def assemble_m4b(
           measured_filter = (
               _loudnorm_second_pass_filter(base_loudnorm, measured) if measured else None
           )
-          if measured_filter:
+          if measured and measured_filter:
               logger.info(
                   f"ASSEMBLY_NORMALIZE: two-pass loudnorm "
                   f"(profile={loudnorm_profile}, measured I={measured.get('input_i')})"
@@ -2069,6 +2069,26 @@ def _item_get(item: object, key: str, default: object = None) -> object:
     return getattr(item, key, default)
 
 
+def _item_get_float(item: object, key: str, default: float = 0.0) -> float:
+    """Read ``key`` as a float, falling back to ``default`` for non-numerics.
+
+    ``_item_get`` returns ``object`` (a dict value or arbitrary attribute), so
+    callers that need a number must coerce. Mirrors the old ``value or default``
+    fallback: a falsy or unparseable value yields ``default``.
+    """
+    value = _item_get(item, key, default)
+    if isinstance(value, bool):
+        return default
+    if isinstance(value, (int, float)):
+        return float(value) or default
+    if isinstance(value, str):
+        try:
+            return float(value) or default
+        except ValueError:
+            return default
+    return default
+
+
 def export_podcast_rss(
     project: "AudiobookProject",
     items: list,
@@ -2151,8 +2171,8 @@ def export_podcast_rss(
     for i, item in enumerate(items):
         ch_title = _item_get(item, "title") or f"Chapter {i + 1}"
         filename = _item_get(item, "filename", "") or ""
-        duration_s = _item_get(item, "duration_seconds", 0.0) or 0.0
-        length = int(_item_get(item, "length", 0) or 0)
+        duration_s = _item_get_float(item, "duration_seconds", 0.0)
+        length = int(_item_get_float(item, "length", 0.0))
         description = _item_get(item, "description", "")
         url = join_url(base_url, str(filename))
         guid = _item_get(item, "guid") or url

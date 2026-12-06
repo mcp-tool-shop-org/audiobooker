@@ -19,7 +19,7 @@ import re as _re
 import secrets
 import time
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace as _dc_replace
 from datetime import datetime
 from pathlib import Path
 from typing import Optional, Callable
@@ -49,6 +49,7 @@ from audiobooker.models import (
     CastingTable,
     ProjectConfig,
     UNSET,
+    _Unset,
     _looks_absolute,
     normalize_speaker_key,
     portable_path,
@@ -1433,9 +1434,9 @@ class AudiobookProject:
         self,
         name: str,
         voice: str,
-        emotion: Optional[str] = UNSET,
-        description: Optional[str] = UNSET,
-        speed: float = UNSET,
+        emotion: Optional[str] | _Unset = UNSET,
+        description: Optional[str] | _Unset = UNSET,
+        speed: float | _Unset = UNSET,
     ) -> Character:
         """
         Assign a voice to a character.
@@ -2678,6 +2679,29 @@ class AudiobookProject:
 
         return text
 
+    def _make_emotion_inferencer(self, inferencer_cls, profile):
+        """Construct an EmotionInferencer from config, threading the preset.
+
+        CASTING-DEPTH v2.1: pass the emotion preset only when it differs from
+        the default so a concurrently-evolving inferencer that predates the
+        ``preset=`` parameter still constructs (the ``TypeError`` fallback),
+        keeping "neutral" behavior byte-identical.
+        """
+        mode = self.config.emotion_mode
+        threshold = self.config.emotion_confidence_threshold
+        preset = getattr(self.config, "emotion_preset", "neutral")
+        if preset and preset != "neutral":
+            try:
+                return inferencer_cls(
+                    mode=mode,
+                    threshold=threshold,
+                    profile=profile,
+                    preset=preset,
+                )
+            except TypeError:
+                pass
+        return inferencer_cls(mode=mode, threshold=threshold, profile=profile)
+
     def compile(
         self,
         progress_callback: Optional[Callable[[int, int, str], None]] = None,
@@ -2851,31 +2875,24 @@ class AudiobookProject:
             # FT-CORE-016: Merge user_emotion_rules into the profile's
             # emotion_hints so the inferencer picks them up via verb matching.
             inference_profile = profile
-            if self.config.user_emotion_rules:
-                from copy import copy
-                inference_profile = copy(profile)
-                # Merge user rules (verb -> emotion mappings)
-                merged_hints = dict(getattr(inference_profile, "emotion_hints", {}))
+            if self.config.user_emotion_rules and inference_profile is not None:
+                # Merge user rules (verb -> emotion mappings). LanguageProfile is
+                # a frozen dataclass whose emotion_hints is a read-only
+                # MappingProxyType, so build a fresh profile via replace() rather
+                # than mutating the attribute in place.
+                merged_hints = dict(inference_profile.emotion_hints)
                 merged_hints.update(self.config.user_emotion_rules)
-                inference_profile.emotion_hints = merged_hints
+                inference_profile = _dc_replace(
+                    inference_profile, emotion_hints=merged_hints
+                )
             # CASTING-DEPTH v2.1: thread the emotion preset pack so the
             # inferencer (casting-owned) can parametrize its threshold + label
             # set. Call defensively: a concurrently-evolving inferencer with the
             # older signature (no preset=) still works and keeps "neutral"
             # behavior unchanged.
-            inferencer_kwargs = dict(
-                mode=self.config.emotion_mode,
-                threshold=self.config.emotion_confidence_threshold,
-                profile=inference_profile,
+            inferencer = self._make_emotion_inferencer(
+                EmotionInferencer, inference_profile
             )
-            preset = getattr(self.config, "emotion_preset", "neutral")
-            if preset and preset != "neutral":
-                inferencer_kwargs["preset"] = preset
-            try:
-                inferencer = EmotionInferencer(**inferencer_kwargs)
-            except TypeError:
-                inferencer_kwargs.pop("preset", None)
-                inferencer = EmotionInferencer(**inferencer_kwargs)
             emotions_inferred = 0
             emotions_near_miss = 0
             for chapter in self.chapters:
@@ -2948,27 +2965,19 @@ class AudiobookProject:
 
         if self.config.emotion_mode != "off":
             from audiobooker.nlp.emotion import EmotionInferencer
-            from copy import copy
 
             inference_profile = profile
-            if self.config.user_emotion_rules:
-                inference_profile = copy(profile)
-                merged_hints = dict(getattr(inference_profile, "emotion_hints", {}))
+            if self.config.user_emotion_rules and inference_profile is not None:
+                # See compile(): emotion_hints is read-only on the frozen
+                # LanguageProfile, so rebuild via replace() instead of mutating.
+                merged_hints = dict(inference_profile.emotion_hints)
                 merged_hints.update(self.config.user_emotion_rules)
-                inference_profile.emotion_hints = merged_hints
-            inferencer_kwargs = dict(
-                mode=self.config.emotion_mode,
-                threshold=self.config.emotion_confidence_threshold,
-                profile=inference_profile,
+                inference_profile = _dc_replace(
+                    inference_profile, emotion_hints=merged_hints
+                )
+            inferencer = self._make_emotion_inferencer(
+                EmotionInferencer, inference_profile
             )
-            preset = getattr(self.config, "emotion_preset", "neutral")
-            if preset and preset != "neutral":
-                inferencer_kwargs["preset"] = preset
-            try:
-                inferencer = EmotionInferencer(**inferencer_kwargs)
-            except TypeError:
-                inferencer_kwargs.pop("preset", None)
-                inferencer = EmotionInferencer(**inferencer_kwargs)
             for chapter in chapters:
                 inferencer.apply_to_utterances(chapter.utterances, chapter.raw_text)
 
@@ -3300,8 +3309,10 @@ class AudiobookProject:
             self.compile_chapter(chapter_index)
 
         if output_path is None:
-            self._ensure_output_dir()
-            output_path = self._output_dir / f"chapter_{chapter_index:03d}.wav"
+            output_dir = self._ensure_output_dir()
+            output_path = output_dir / f"chapter_{chapter_index:03d}.wav"
+        else:
+            output_path = Path(output_path)
 
         self._warn_inert_phonemes(where=f"render_chapter {chapter_index}")
         with self._global_speed_applied():

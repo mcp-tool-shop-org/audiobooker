@@ -342,9 +342,10 @@ def _engine_distribution_version(name: str) -> str:
         for ep in selected:
             if ep.name == name:
                 dist = getattr(ep, "dist", None)
-                dist_name = getattr(dist, "name", None) or getattr(dist, "version", None)
-                if getattr(dist, "version", None):
-                    return str(dist.version)
+                dist_version = getattr(dist, "version", None)
+                dist_name = getattr(dist, "name", None) or dist_version
+                if dist_version:
+                    return str(dist_version)
                 break
     except Exception:  # pragma: no cover - metadata reads must never crash a render
         dist_name = None
