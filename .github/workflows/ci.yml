@@ -307,7 +307,7 @@ jobs:
       - name: CI policy assertions
         # Planted-RED for the ci-tooling amend gates. Restore a closed
         # defect (|- interpolation, continue-on-error on a required job,
-        # fail-fast: true, MAX_ERRORS>82, OIDC/npm split, dispatch
+        # fail-fast: true, MAX_ERRORS>0, OIDC/npm split, dispatch
         # silent-green) and this step fails. Same typecheck job, not a
         # new billable minute.
         run: python tools/check_ci_policy.py
@@ -316,9 +316,10 @@ jobs:
         # Required check. continue-on-error made it vacuous (82 residuals
         # still greened typecheck). The wrapper dumps every diagnostic,
         # fails closed on NEW file:rule identities vs
-        # tools/pyright_baseline.txt, and caps count at MAX_ERRORS=82.
-        # Pay down types by lowering the cap and pruning the baseline;
-        # do not restore continue-on-error. No second pytest leg.
+        # tools/pyright_baseline.txt, and caps count at MAX_ERRORS=0 —
+        # all residuals are paid down, so pyright must emit zero errors.
+        # Keep the baseline empty and the cap at 0; do not restore
+        # continue-on-error. No second pytest leg.
         # Per-push minutes unchanged: still 5 jobs / 7 billable min
         # (run 34922950012).
         run: python tools/check_pyright_gate.py audiobooker/

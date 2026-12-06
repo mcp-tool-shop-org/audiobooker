@@ -132,7 +132,7 @@ def _check_booknlp_available() -> bool:
     surfaced at WARNING naming the module that actually failed.
     """
     try:
-        import booknlp  # noqa: F401
+        import booknlp  # type: ignore[import-not-found]  # noqa: F401
         return True
     except ModuleNotFoundError as exc:
         missing = getattr(exc, "name", None) or ""
@@ -438,7 +438,7 @@ class BookNLPAdapter:
 
         try:
             if self._model is None:
-                from booknlp.booknlp import BookNLP
+                from booknlp.booknlp import BookNLP  # type: ignore[import-not-found]
                 self._model = BookNLP(self._language_code, self._model_params)
 
             # BookNLP requires file I/O

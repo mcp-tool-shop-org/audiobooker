@@ -108,9 +108,9 @@ def _iter_child_blocks(element, parent, unknown_counts: dict):
     (text boxes / callouts), and ``w:customXml`` wrappers. ``w:altChunk``
     is logged and skipped — it is foreign embedded content, not a paragraph.
     """
-    from docx.oxml.ns import qn
-    from docx.table import Table
-    from docx.text.paragraph import Paragraph
+    from docx.oxml.ns import qn  # type: ignore[import-not-found]
+    from docx.table import Table  # type: ignore[import-not-found]
+    from docx.text.paragraph import Paragraph  # type: ignore[import-not-found]
 
     qn_txbx = qn("w:txbxContent")
 
@@ -158,9 +158,9 @@ def _iter_child_blocks(element, parent, unknown_counts: dict):
 
 def _cell_text(cell) -> str:
     """Flatten one table cell — including nested tables, SDTs, and text boxes."""
-    from docx.oxml.ns import qn
-    from docx.table import Table
-    from docx.text.paragraph import Paragraph
+    from docx.oxml.ns import qn  # type: ignore[import-not-found]
+    from docx.table import Table  # type: ignore[import-not-found]
+    from docx.text.paragraph import Paragraph  # type: ignore[import-not-found]
 
     parts: list[str] = []
     unknown: dict[str, int] = {}
@@ -412,16 +412,16 @@ def _notes_from_part(part, parent, kind: str) -> dict[str, str]:
         if not blob:
             return notes
         try:
-            from docx.oxml.parser import parse_xml
+            from docx.oxml.parser import parse_xml  # type: ignore[import-not-found]
             element = parse_xml(blob)
         except Exception:
             try:
-                from lxml import etree
+                from lxml import etree  # type: ignore[attr-defined]
                 element = etree.fromstring(blob)
             except Exception:
                 return notes
     try:
-        from docx.oxml.ns import qn
+        from docx.oxml.ns import qn  # type: ignore[import-not-found]
     except ImportError:
         return notes
     local_name = "footnote" if kind == "footnote" else "endnote"
@@ -457,7 +457,7 @@ def _collect_note_bodies(document) -> dict[tuple[str, str], str]:
     related parts (tests' FakeDocument).
     """
     try:
-        from docx.opc.constants import RELATIONSHIP_TYPE as RT
+        from docx.opc.constants import RELATIONSHIP_TYPE as RT  # type: ignore[import-not-found]
         footnotes_rel = RT.FOOTNOTES
         endnotes_rel = RT.ENDNOTES
     except Exception:
@@ -488,7 +488,7 @@ def _paragraph_note_refs(para) -> list[tuple[str, str]]:
     if element is None:
         return []
     try:
-        from docx.oxml.ns import qn
+        from docx.oxml.ns import qn  # type: ignore[import-not-found]
     except ImportError:
         return []
     refs: list[tuple[str, str]] = []
@@ -576,7 +576,7 @@ def parse_docx(
     # Wrap open with error handling for corrupt/non-docx files.
     from zipfile import BadZipFile
     try:
-        document = docx.Document(str(path))
+        document = docx.Document(str(path))  # type: ignore[attr-defined]
     except BadZipFile:
         raise ValueError(
             f"Cannot open '{path.name}' — the file appears to be corrupt or is "
