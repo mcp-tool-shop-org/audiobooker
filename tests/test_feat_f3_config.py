@@ -142,14 +142,17 @@ class TestProjectRc:
         assert "book" not in {"language_code"}  # book is not a ProjectConfig field
 
     def test_casting_and_lexicon_refs(self, tmp_path, isolated_home):
-        """casting/lexicon file refs pass through as strings."""
+        """casting/lexicon file refs pass through as strings (when trusted)."""
         src = tmp_path / "book.txt"
         src.write_text("body", encoding="utf-8")
         _write(
             tmp_path / ".audiobookerrc",
             'casting = "cast.json"\nlexicon = "lex.csv"\n',
         )
-        cfg = load_config(src)
+        # Session 5: casting/lexicon point at external files, so they are
+        # PRIVILEGED section keys gated out of an untrusted project-local
+        # config. This test checks the pass-through, so it opts in with trust.
+        cfg = load_config(src, trust_project_config=True)
         assert cfg["casting"] == "cast.json"
         assert cfg["lexicon"] == "lex.csv"
 

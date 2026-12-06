@@ -23,6 +23,16 @@ logger = logging.getLogger("audiobooker.parser")
 # Maximum PDF file size (200 MB)
 _MAX_PDF_FILE_BYTES = 200 * 1024 * 1024
 
+# Session 5 (embedded-service hardening): defensive upper bounds. A crafted
+# (or merely pathological) PDF can declare an enormous page count, or explode
+# into a huge number of tiny "chapters" via a running head mis-detected as a
+# heading — both are resource-exhaustion vectors that the 200 MB on-disk byte
+# cap does not catch. These defaults sit far above any real book (a 10k-page
+# PDF is already extraordinary) so normal parsing is unaffected; they fail
+# closed with a clear ValueError (CLI exit code 1) when exceeded.
+_MAX_PDF_PAGES = 10_000
+_MAX_PDF_CHAPTERS = 50_000
+
 # English chapter heading patterns. These are the default used when no language
 # profile is supplied (or the profile is English) — kept for byte-for-byte
 # identical English behavior. Localized headings come from the profile's
@@ -485,6 +495,8 @@ def parse_pdf(
     *,
     profile: Optional[LanguageProfile] = None,
     force_text: bool = False,
+    max_pages: int = _MAX_PDF_PAGES,
+    max_chapters: int = _MAX_PDF_CHAPTERS,
 ) -> tuple[dict, list[Chapter]]:
     """
     Parse a PDF file into chapters.
@@ -510,6 +522,13 @@ def parse_pdf(
         force_text: Parse even when the PDF looks scanned/sparse. Use this for a
             legitimately sparse PDF (lots of blank or figure-only pages) that
             still has real text you want extracted.
+        max_pages: Session 5 — fail-closed upper bound on the PDF's page count
+            (default 10,000, far above any real book). A PDF declaring more
+            pages is refused with a ValueError before any page is extracted.
+        max_chapters: Session 5 — fail-closed upper bound on the number of
+            extracted chapters (default 50,000), a backstop against a running
+            head mis-detected as a per-page heading exploding into millions of
+            tiny chapters.
 
     Returns:
         Tuple of (metadata dict, list of Chapters).
@@ -517,7 +536,8 @@ def parse_pdf(
     Raises:
         ImportError: If pymupdf is not installed.
         FileNotFoundError: If the file doesn't exist.
-        ValueError: If the PDF is scanned/image-only or corrupt.
+        ValueError: If the PDF is scanned/image-only or corrupt, or if it
+            exceeds ``max_pages`` / ``max_chapters``.
     """
     chapter_patterns = _compile_chapter_patterns(profile)
     profile_code = profile.code if profile is not None else "en"
@@ -558,6 +578,22 @@ def parse_pdf(
     pages_with_text = 0
     outline: list = []
     try:
+        # Session 5: refuse an implausibly large page count BEFORE extracting a
+        # single page, so a crafted PDF cannot force a multi-million-page walk.
+        # len(doc) reads the page tree, not page content. The try/finally below
+        # still closes the handle if this raises.
+        try:
+            page_count = len(doc)
+        except Exception:  # pragma: no cover - defensive; len() on a doc
+            page_count = 0
+        if page_count > max_pages:
+            raise ValueError(
+                f"PDF has too many pages ({page_count:,}, limit is "
+                f"{max_pages:,}). This is far larger than any real book; "
+                "refusing to parse it. Split the PDF into smaller parts, or "
+                "raise max_pages if this is genuinely one document."
+            )
+
         # The PDF's own outline is authored metadata and beats any text
         # heuristic — read it before the handle is closed (PARSER-AMEND-6).
         get_toc = getattr(doc, "get_toc", None)
@@ -742,6 +778,18 @@ def parse_pdf(
             f"No readable chapters found in '{path.name}'. "
             "The PDF may be empty, password-protected, or contain only images. "
             f"(Current minimum: {min_chapter_words} words per chapter.)"
+        )
+
+    # Session 5: fail-closed backstop against a heading mis-detection that
+    # explodes a book into an implausible number of tiny chapters (e.g. a
+    # running head promoted to a per-page heading). The soft warning below
+    # still fires for the merely-suspicious case; this is the hard stop.
+    if len(chapters) > max_chapters:
+        raise ValueError(
+            f"Extracted an implausible number of chapters from '{path.name}' "
+            f"({len(chapters):,}, limit is {max_chapters:,}). Heading detection "
+            "is likely latching onto a running head or per-page title. Check "
+            "the PDF, or raise max_chapters if this is genuinely correct."
         )
 
     # Warn when chapter detection found nothing and the whole file became one

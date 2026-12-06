@@ -480,6 +480,22 @@ def create_parser() -> argparse.ArgumentParser:
         "--debug", action="store_true", default=argparse.SUPPRESS,
         help="Enable debug output including stack traces",
     )
+    # Session 5 (embedded-service hardening): a project-local .audiobookerrc /
+    # [tool.audiobooker] table travels with the book and is untrusted by
+    # default. Privileged keys (tts_engine, compile_workers, parallel_compile,
+    # booknlp_mode, utterance_cache, and the external-path casting/lexicon
+    # sections) are ignored unless this flag is passed. The user's own
+    # ~/.audiobookerrc stays trusted either way. default=SUPPRESS so the flag
+    # only lands in the namespace when actually passed (matching --silent/--debug).
+    common.add_argument(
+        "--trust-project-config", action="store_true", default=argparse.SUPPRESS,
+        help=(
+            "Trust privileged keys (engine/workers/parallelism/BookNLP/caches "
+            "and casting/lexicon paths) in a project-local .audiobookerrc / "
+            "[tool.audiobooker] config. Off by default: such a config travels "
+            "with the book and is treated as untrusted input."
+        ),
+    )
 
     subparsers = parser.add_subparsers(dest="command", help="Commands")
 
@@ -1720,20 +1736,41 @@ def _project_choice_line(path: Path) -> str:
 _CONFIG_SECTION_KEYS = frozenset({"book", "casting", "lexicon"})
 
 
-def _load_config_file(source_path: Optional[str] = None) -> dict:
+def _load_config_file(
+    source_path: Optional[str] = None,
+    *,
+    trust_project_config: bool = False,
+) -> dict:
     """Resolve the on-disk config (project-local > user) for ``source_path``.
 
     Thin wrapper around config_file.load_config that never raises: a broken
     config module or filesystem error degrades to an empty config so the run
     continues with built-in defaults. Returns the flat dict as-is (section
     keys included).
+
+    Session 5: ``trust_project_config`` (from the ``--trust-project-config``
+    flag) controls whether privileged keys in an untrusted PROJECT-LOCAL config
+    are honored. Off by default — a project-local config travels with the book.
+    The user's own ~/.audiobookerrc is always trusted.
     """
     try:
         from audiobooker import config_file
-        return config_file.load_config(source_path) or {}
+        return config_file.load_config(
+            source_path, trust_project_config=trust_project_config
+        ) or {}
     except Exception as e:  # pragma: no cover - defensive; load_config is pure-read
         _err(f"WARNING: ignoring config file ({e})")
         return {}
+
+
+def _trust_project_config(args) -> bool:
+    """Read the ``--trust-project-config`` flag off a parsed namespace.
+
+    Centralized so every config-loading subcommand reads it identically, and
+    tolerant of ``args is None`` (the ``_process_book`` default) — in which
+    case the project-local config stays untrusted, the safe default.
+    """
+    return bool(getattr(args, "trust_project_config", False))
 
 
 def _build_config_from(
@@ -1859,7 +1896,9 @@ def cmd_new(args) -> int:
         # post-merge `if booknlp_mode != "auto"` fixup is gone with it: it could
         # not tell "the user typed --booknlp auto" from "nobody passed it", and
         # the literal default reached _build_config_from either way.
-        file_config = _load_config_file(str(source))
+        file_config = _load_config_file(
+            str(source), trust_project_config=_trust_project_config(args)
+        )
         config = _build_config_from(
             file_config,
             cli_overrides={"booknlp_mode": getattr(args, "booknlp", None)},
@@ -5458,7 +5497,9 @@ def cmd_from_stdin(args) -> int:
     try:
         # FT-CLI-002: seed config from the cwd-anchored config file (stdin has
         # no source path). CLI --lang wins over a config language.
-        file_config = _load_config_file(None)
+        file_config = _load_config_file(
+            None, trust_project_config=_trust_project_config(args)
+        )
         config = _build_config_from(
             file_config,
             cli_overrides={},
@@ -6337,7 +6378,9 @@ def _process_book(
         # Step 1: Create project. FT-CLI-002: seed config from the on-disk
         # config file next to this source, with the --lang/--format CLI flags
         # winning over config-file values.
-        file_config = _load_config_file(str(source))
+        file_config = _load_config_file(
+            str(source), trust_project_config=_trust_project_config(args)
+        )
         config = _build_config_from(
             file_config,
             cli_overrides={

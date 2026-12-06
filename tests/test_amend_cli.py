@@ -512,7 +512,11 @@ class TestConfigPrecedence:
         src = tmp_path / "book.txt"
         src.write_text("Chapter 1\n\nHello.\n", encoding="utf-8")
 
-        code = main(["new", str(src)])
+        # Session 5: booknlp_mode is a PRIVILEGED project-local key (it can
+        # drive a BookNLP subprocess), gated out by default. This test checks
+        # the config-beats-argparse-default precedence for that key, so it opts
+        # in with --trust-project-config.
+        code = main(["new", str(src), "--trust-project-config"])
         assert code == 0
 
         project = AudiobookProject.load(src.with_suffix(".audiobooker"))

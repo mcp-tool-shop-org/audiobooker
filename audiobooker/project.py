@@ -454,6 +454,18 @@ class AudiobookProject:
 
         # Save for later
         project.save("project.audiobooker")
+
+    Embedding in a service:
+        When ingesting books from untrusted users, the book file and any
+        project-local config that travels with it are attacker-controlled
+        input. Keep ``trust_project_config=False`` (the default) so a
+        project-local ``.audiobookerrc`` cannot pick the TTS engine, worker
+        count, BookNLP mode, caches, or external file paths; inject a verified
+        ``TTSEngine`` instance rather than a dynamic entry-point name; and run
+        parsing in a time- and memory-bounded worker subprocess. The parser
+        resource ceilings (byte cap, ZIP-bomb guard, PDF page/chapter limits,
+        safe XML parsing) are fail-closed by default. See ``SECURITY.md``
+        ("Embedding in Services") for the full checklist.
     """
     # Metadata
     title: str = "Untitled"

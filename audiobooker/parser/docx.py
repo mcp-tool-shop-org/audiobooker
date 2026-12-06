@@ -417,7 +417,13 @@ def _notes_from_part(part, parent, kind: str) -> dict[str, str]:
         except Exception:
             try:
                 from lxml import etree  # type: ignore[attr-defined]
-                element = etree.fromstring(blob)
+                # Session 5: untrusted document XML. Disable entity resolution,
+                # DTD loading, and network access so a crafted footnotes.xml
+                # cannot mount an XXE / billion-laughs / external-DTD attack.
+                _safe_parser = etree.XMLParser(
+                    resolve_entities=False, no_network=True, load_dtd=False
+                )
+                element = etree.fromstring(blob, parser=_safe_parser)
             except Exception:
                 return notes
     try:
@@ -545,14 +551,6 @@ def parse_docx(
         FileNotFoundError: If the file doesn't exist.
         ValueError: If the file is corrupt or has no readable chapters.
     """
-    try:
-        import docx  # python-docx
-    except ImportError:
-        raise ImportError(
-            "python-docx is required for DOCX parsing. "
-            "Install with: pip install python-docx"
-        )
-
     _VALID_FOOTNOTE_BEHAVIOR = ("inline", "end", "skip")
     if footnote_behavior not in _VALID_FOOTNOTE_BEHAVIOR:
         raise ValueError(
@@ -564,13 +562,30 @@ def parse_docx(
     if not path.exists():
         raise FileNotFoundError(f"DOCX not found: {path}")
 
-    # Size guard (mirrors epub.py / pdf.py).
+    # Size guard (mirrors epub.py / pdf.py). Caps the COMPRESSED on-disk size;
+    # the ZIP-bomb guard below caps what it expands to.
     file_size = path.stat().st_size
     if file_size > _MAX_DOCX_FILE_BYTES:
         size_mb = file_size / (1024 * 1024)
         raise ValueError(
             f"DOCX file is too large ({size_mb:.1f} MB, limit is 200 MB). "
             "Consider splitting the document into smaller parts."
+        )
+
+    # Session 5: fail-closed ZIP-bomb guard. A .docx is a ZIP container, and
+    # python-docx decompresses entries eagerly — inspect the central directory
+    # via stdlib zipfile BEFORE the heavy python-docx import/open so a crafted
+    # archive is refused even where python-docx is not installed.
+    from audiobooker.parser.zip_guard import check_zip_safety
+
+    check_zip_safety(path, label="DOCX")
+
+    try:
+        import docx  # python-docx
+    except ImportError:
+        raise ImportError(
+            "python-docx is required for DOCX parsing. "
+            "Install with: pip install python-docx"
         )
 
     # Wrap open with error handling for corrupt/non-docx files.

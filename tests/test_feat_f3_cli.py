@@ -100,7 +100,7 @@ class TestConfigMerge:
 
         captured = {}
 
-        def _fake_load_config(source_path=None):
+        def _fake_load_config(source_path=None, **kwargs):
             return {"output_format": "mp3", "estimated_wpm": 222}
 
         real_from_text = None

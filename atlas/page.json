@@ -9,7 +9,7 @@
   ],
   "breaks": [
     {
-      "doors": 4,
+      "doors": 5,
       "importedBy": [
         "examples"
       ],
@@ -34,32 +34,56 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 3,
       "assigned": 0,
-      "changed": 3,
+      "changed": 41,
       "moved": 0,
-      "parts": 2,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "CI now also checks tools/.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "tools/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Deploy site to GitHub Pages now also starts on a pull request to main touching 2 paths.",
+        "subjects": [
+          ".github/workflows/pages.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Release now also runs audiobooker/cli.py and audiobooker/renderer/progress.py.",
+        "subjects": [
+          ".github/workflows/release.yml",
+          "audiobooker/cli.py",
+          "audiobooker/renderer/progress.py"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-11; 3 files changed content.",
+        "sentence": "3 files added and 41 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "a72befb706b26b26a920e4280c9992944ea6ab12",
-      "generatedAt": "2026-11-11T22:08:53.799Z"
+      "commit": "d84a28d4dbc97beb88eafb38e2f186e27085013c",
+      "generatedAt": "2026-12-05T18:15:32.907Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
       "a": "audiobooker/parser/epub.py",
       "b": "audiobooker/parser/pdf.py",
-      "either": 9,
+      "either": 10,
       "partLabels": [
         "audiobooker",
         "audiobooker"
@@ -69,12 +93,12 @@
         "audiobooker"
       ],
       "relation": "inside",
-      "shared": 7
+      "shared": 8
     },
     {
       "a": "audiobooker/parser/pdf.py",
       "b": "audiobooker/parser/text.py",
-      "either": 8,
+      "either": 9,
       "partLabels": [
         "audiobooker",
         "audiobooker"
@@ -87,9 +111,24 @@
       "shared": 6
     },
     {
+      "a": "tools/check_ci_policy.py",
+      "b": "tools/check_pyright_gate.py",
+      "either": 9,
+      "partLabels": [
+        "tools",
+        "tools"
+      ],
+      "parts": [
+        "tools",
+        "tools"
+      ],
+      "relation": "inside",
+      "shared": 6
+    },
+    {
       "a": "audiobooker/renderer/cache_manifest.py",
       "b": "audiobooker/renderer/hash_utils.py",
-      "either": 7,
+      "either": 8,
       "partLabels": [
         "audiobooker",
         "audiobooker"
@@ -102,24 +141,9 @@
       "shared": 5
     },
     {
-      "a": "audiobooker/parser/epub.py",
-      "b": "audiobooker/parser/text.py",
-      "either": 10,
-      "partLabels": [
-        "audiobooker",
-        "audiobooker"
-      ],
-      "parts": [
-        "audiobooker",
-        "audiobooker"
-      ],
-      "relation": "inside",
-      "shared": 6
-    },
-    {
       "a": "audiobooker/parser/docx.py",
       "b": "audiobooker/parser/pdf.py",
-      "either": 8,
+      "either": 9,
       "partLabels": [
         "audiobooker",
         "audiobooker"
@@ -129,23 +153,24 @@
         "audiobooker"
       ],
       "relation": "inside",
-      "shared": 4
+      "shared": 5
     }
   ],
   "changesTogetherNote": [
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 4 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 6 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "d84a28d4dbc97beb88eafb38e2f186e27085013c",
+  "commit": "930118aa9eab090f38777855a1da06fd4d136a32",
   "defaultBranch": "main",
-  "derived": "10 parts, mostly Python (131 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 7 doors; CI and Publish to GHCR each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.",
+  "derived": "10 parts, mostly Python (134 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 7 doors; CI and Publish to GHCR each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.",
   "doors": [
     {
       "checks": [
-        "audiobooker/"
+        "audiobooker/",
+        "tools/"
       ],
-      "checksCount": 1,
+      "checksCount": 2,
       "checksMore": 0,
       "file": ".github/workflows/ci.yml",
       "id": ".github/workflows/ci.yml",
@@ -158,17 +183,17 @@
         {
           "boundary": "audiobooker",
           "depth": 0,
-          "files": 45
+          "files": 46
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 81
+          "files": 83
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 2
+          "files": 4
         }
       ],
       "runs": [
@@ -194,7 +219,7 @@
         "tools/check_pyright_gate.py"
       ],
       "runsCount": 20,
-      "runsMore": 97,
+      "runsMore": 99,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -236,7 +261,7 @@
         {
           "boundary": "audiobooker",
           "depth": 0,
-          "files": 45
+          "files": 46
         },
         {
           "boundary": "root",
@@ -267,37 +292,6 @@
       "checks": [],
       "checksCount": 0,
       "checksMore": 0,
-      "file": ".github/workflows/pages.yml",
-      "id": ".github/workflows/pages.yml",
-      "landings": [],
-      "name": "Deploy site to GitHub Pages",
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "site",
-          "depth": 0,
-          "files": 5
-        }
-      ],
-      "runs": [
-        "site/astro.config.mjs",
-        "site/src/"
-      ],
-      "runsCount": 2,
-      "runsMore": 0,
-      "sends": [
-        "deploys the site"
-      ],
-      "stages": [],
-      "triggers": [
-        "on a push to main touching 2 paths",
-        "or by hand"
-      ]
-    },
-    {
-      "checks": [],
-      "checksCount": 0,
-      "checksMore": 0,
       "file": ".github/workflows/release.yml",
       "held": [
         {
@@ -305,6 +299,8 @@
           "checksMore": 0,
           "lead": "on a release event",
           "runs": [
+            "audiobooker/cli.py",
+            "audiobooker/renderer/progress.py",
             "tools/read_project_version.py"
           ],
           "runsMore": 0,
@@ -316,6 +312,11 @@
       "name": "Release",
       "pushes": false,
       "reach": [
+        {
+          "boundary": "audiobooker",
+          "depth": 0,
+          "files": 38
+        },
         {
           "boundary": "tools",
           "depth": 0,
@@ -339,6 +340,38 @@
       "checks": [],
       "checksCount": 0,
       "checksMore": 0,
+      "file": ".github/workflows/pages.yml",
+      "id": ".github/workflows/pages.yml",
+      "landings": [],
+      "name": "Deploy site to GitHub Pages",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "site",
+          "depth": 0,
+          "files": 5
+        }
+      ],
+      "runs": [
+        "site/astro.config.mjs",
+        "site/src/"
+      ],
+      "runsCount": 2,
+      "runsMore": 0,
+      "sends": [
+        "deploys the site on a push to main or by hand"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a pull request to main touching 2 paths",
+        "on a push to main touching 2 paths",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
       "file": "action.yml",
       "id": "action.yml#Audiobooker",
       "kind": "action",
@@ -349,7 +382,7 @@
         {
           "boundary": "audiobooker",
           "depth": 0,
-          "files": 37
+          "files": 38
         },
         {
           "boundary": "tools",
@@ -407,7 +440,7 @@
         {
           "boundary": "audiobooker",
           "depth": 0,
-          "files": 37
+          "files": 38
         }
       ],
       "runs": [
@@ -434,13 +467,13 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-05T18:15:32.907Z",
+  "generatedAt": "2026-12-06T09:18:30.164Z",
   "limits": [
     "14 import sites name a declared dependency that shares its name with a local module (docx); they are read as the dependency, which is not in this repository.",
     "7 imports could not be resolved: `audiobooker/cli.py` imports a path built at run time, twice; `audiobooker/language/profile.py` imports a path built at run time; `tests/test_feat_f5_cli.py` imports a path built at run time; and 3 more.",
     "5 writes and 6 reads use paths built at run time and are not named here.",
     "1 write goes to places this repository does not track, so it is not listed as generated.",
-    "27 writes and 39 reads go to a path their caller passes, not to this repository.",
+    "27 writes and 41 reads go to a path their caller passes, not to this repository.",
     "3 writes and 5 reads go to the home directory (.local/, AppData/ and audiobooker/) or a path their caller passes, not to this repository.",
     "1 write and 3 reads go to the home directory (.config/, AppData/ and audiobooker/), not to this repository.",
     "3 reads go to the directory the command is run in, not to this repository.",
@@ -636,9 +669,9 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 81,
+  "testFiles": 83,
   "testedBy": {
-    "audiobooker": 76,
+    "audiobooker": 78,
     "examples": 0,
     "tools": 0
   },
