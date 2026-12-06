@@ -26,13 +26,21 @@ import pathlib
 import subprocess
 import sys
 
-# CI typecheck (run 34939760039, pyright on ubuntu, `[dev]` only, no
-# pdf/docx extras): 105 errors / 35 file:rule. Local-with-extras measured
-# 99 — the +6 and two new identities are reportMissingImports for fitz and
-# python-docx, which CI does not install. Cap tracks the CI environment the
-# required check actually runs. Identity baseline is the real gate.
-# tools/check_ci_policy.py refuses above this literal.
-MAX_ERRORS = 105
+# CI typecheck (pyright on ubuntu, `[dev]` only, no pdf/docx extras).
+# Session 3 paydown: the five genuine-type-error clusters (project.py,
+# cli.py, review.py, renderer/*, casting/* + models.py) were fixed with real
+# annotations/guards/narrowing, taking the CI count from 105 -> 28 and the
+# identity set from 35 -> 13. The residual 28 are almost all
+# reportMissingImports for optional deps CI does not install (voice_soundboard,
+# fitz, python-docx, booknlp, argcomplete, plyer) plus their attribute fallout,
+# the _VoiceSoundboardEngine/_SerializedEngine TTSEngine-protocol conformance
+# (Session 4 — needs a protocol split the contract tests track), the
+# cast-fill bulk_fill_voices stub, and the epub/pdf parser argument types
+# (Session 4). Cap tracks the CI environment the required check actually runs.
+# Identity baseline is the real gate. tools/check_ci_policy.py refuses above
+# this literal. Never raise without a tracked finding; lower it when residuals
+# are paid down.
+MAX_ERRORS = 28
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BASELINE_PATH = ROOT / "tools" / "pyright_baseline.txt"
 

@@ -45,13 +45,29 @@ import logging
 import re
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Optional, TYPE_CHECKING
+from typing import Optional, TYPE_CHECKING, TypedDict
 
 from audiobooker.models import Utterance, UtteranceType
 from audiobooker.shell_quote import quote_arg
 
 if TYPE_CHECKING:
     from audiobooker.project import AudiobookProject
+
+
+class _UttRecord(TypedDict):
+    """One parsed @-tag block from a review file."""
+
+    speaker: str
+    emotion: str | None
+    text: str
+
+
+class _ChapterRecord(TypedDict):
+    """One parsed ``=== Title === [id:...]`` block from a review file."""
+
+    title: str
+    id: str | None
+    utterances: list[_UttRecord]
 
 logger = logging.getLogger("audiobooker.review")
 
@@ -300,10 +316,10 @@ def import_reviewed(project: "AudiobookProject", review_path: Path) -> dict:
     lines = content.split("\n")
 
     # Parse the review file
-    chapters_data = []
-    current_chapter_title = None
-    current_chapter_id = None
-    current_chapter_utterances = []
+    chapters_data: list[_ChapterRecord] = []
+    current_chapter_title: str | None = None
+    current_chapter_id: str | None = None
+    current_chapter_utterances: list[_UttRecord] = []
     current_speaker = None
     current_emotion = None
     current_text_lines = []
@@ -481,8 +497,7 @@ def import_reviewed(project: "AudiobookProject", review_path: Path) -> dict:
                 original_utterances[i]
                 if i < len(original_utterances) else None
             )
-            text_matches = prior is not None and prior.text == utt_data["text"]
-            if text_matches:
+            if prior is not None and prior.text == utt_data["text"]:
                 utterance_type = prior.utterance_type
             else:
                 utterance_type = (
@@ -523,7 +538,7 @@ def import_reviewed(project: "AudiobookProject", review_path: Path) -> dict:
             end_pos = prior.end_pos if prior is not None else -1
             utt_id = prior.id if prior is not None else None
 
-            utt_kwargs = dict(
+            utterance = Utterance(
                 speaker=utt_data["speaker"],
                 text=utt_data["text"],
                 utterance_type=utterance_type,
@@ -536,9 +551,10 @@ def import_reviewed(project: "AudiobookProject", review_path: Path) -> dict:
                 attribution_source=source,
                 confidence=confidence,
             )
+            # id is only carried through when the prior utterance had one;
+            # otherwise Utterance's default_factory assigns a fresh uuid.
             if utt_id is not None:
-                utt_kwargs["id"] = utt_id
-            utterance = Utterance(**utt_kwargs)
+                utterance.id = utt_id
             new_utterances.append(utterance)
             stats["speakers_found"].add(utt_data["speaker"])
 

@@ -25,9 +25,11 @@ from typing import Optional, Callable, TYPE_CHECKING
 from audiobooker.errors import AudiobookerError, ErrorDetail
 from audiobooker import formats as audio_formats
 from audiobooker.labels import chapter_label
-from audiobooker.renderer.protocols import TTSEngine, SynthesisResult
+from audiobooker.renderer.protocols import FFmpegRunner, TTSEngine, SynthesisResult
 
 if TYPE_CHECKING:
+    from importlib.metadata import EntryPoint
+
     from audiobooker.project import AudiobookProject
     from audiobooker.models import Chapter, CastingTable, Utterance
 
@@ -561,7 +563,7 @@ DEFAULT_ENGINE_NAME = "voice-soundboard"
 ENGINE_ENV_VAR = "AUDIOBOOKER_ENGINE"
 
 
-def _load_engine_entry_points() -> dict[str, object]:
+def _load_engine_entry_points() -> "dict[str, EntryPoint]":
     """Return {name: EntryPoint} for the audiobooker.tts_engines group.
 
     Tolerant of every importlib.metadata API shape (3.10 dict-style vs 3.12
@@ -578,8 +580,11 @@ def _load_engine_entry_points() -> dict[str, object]:
         # Python 3.12+: it returns a SelectableGroups supporting select(group=).
         if hasattr(eps, "select"):
             selected = eps.select(group=ENGINE_ENTRY_POINT_GROUP)
-        else:  # pragma: no cover - legacy dict API
-            selected = eps.get(ENGINE_ENTRY_POINT_GROUP, [])
+        else:  # pragma: no cover - legacy dict API (Python < 3.12 shapes)
+            # The pre-``select`` API is a dict keyed by group; reach it
+            # dynamically since the modern EntryPoints type has no ``get``.
+            legacy_get = getattr(eps, "get")
+            selected = legacy_get(ENGINE_ENTRY_POINT_GROUP, [])
         return {ep.name: ep for ep in selected}
     except Exception as exc:  # pragma: no cover - defensive: never let discovery crash
         logger.debug(f"ENGINE_DISCOVERY_FAILED: {exc}")
@@ -844,7 +849,7 @@ def render_chapter_incremental(
     engine: Optional[TTSEngine] = None,
     cache_root: Path,
     render_params_hash: str,
-    runner: Optional[Callable] = None,
+    runner: Optional[FFmpegRunner] = None,
     progress_callback: Optional[Callable[[int, int], None]] = None,
     emotion_preset: str = "neutral",
 ) -> IncrementalRenderResult:
@@ -1149,7 +1154,7 @@ def _stitch_utterance_wavs(
     output_path: Path,
     *,
     gap_before_ms: Optional[list[int]] = None,
-    runner: Optional[Callable] = None,
+    runner: Optional[FFmpegRunner] = None,
 ) -> Path:
     """Concatenate per-utterance WAVs into one chapter WAV via ffmpeg concat.
 
@@ -1776,7 +1781,7 @@ def _render_project_impl(
     split: bool = False,
     validate_voices: bool = True,
     utterance_cache: Optional[bool] = None,
-    stitch_runner: Optional[Callable] = None,
+    stitch_runner: Optional[FFmpegRunner] = None,
     **kwargs,
 ) -> "RenderSummary":
     """
@@ -1901,6 +1906,11 @@ def _render_project_impl(
                     f"{', '.join(sorted(audio_formats.ALL_FORMAT_NAMES))}.",
                     code="CONFIG_INVALID_FORMAT",
                 ) from None
+
+    # Every branch above either assigned a concrete assembler or raised, so the
+    # assembler is resolved from here on (narrows it out of Optional for the
+    # kwargs-binding and the _call_assembler closure below).
+    assert assembler is not None
 
     # ENGINE-C-001: ffmpeg preflight. When the output format needs ffmpeg for
     # assembly, fail fast BEFORE rendering the whole book — otherwise the user

@@ -72,7 +72,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from audiobooker.renderer.engine import RenderError, RenderSummary
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 from audiobooker import formats as audio_formats
 from audiobooker.labels import chapter_label
@@ -2309,7 +2309,9 @@ def cmd_audition(args) -> int:
         # FT-ENGINE-001: render audition samples through the resolved engine
         # when one is selected; None keeps the default voice-soundboard path.
         tts_engine = _resolve_engine(args, project)
-        engine_kwargs = {"engine": tts_engine} if tts_engine is not None else {}
+        engine_kwargs: dict[str, Any] = (
+            {"engine": tts_engine} if tts_engine is not None else {}
+        )
 
         rendered: list[dict] = []
         # CLI-8: failures used to go to _out() (suppressed by --silent), were
@@ -4407,7 +4409,11 @@ def cmd_speakers(args) -> int:
             rows.append({
                 "speaker": speaker,
                 "key": normalized,
-                "voice": char.voice if normalized in cast_speakers else None,
+                "voice": (
+                    char.voice
+                    if char is not None and normalized in cast_speakers
+                    else None
+                ),
                 "lines": line_counts.get(normalized, 0),
             })
 
@@ -6529,7 +6535,7 @@ def _process_book(
         md_cover = None
         if project.metadata.cover_art_path and Path(project.metadata.cover_art_path).exists():
             md_cover = str(project.metadata.cover_art_path)
-        render_kwargs = dict(
+        render_kwargs: dict[str, Any] = dict(
             jobs=jobs,
             force=effective_force,
             output_format=out_fmt,
@@ -7191,12 +7197,16 @@ def cmd_preview(args) -> int:
 
         # FT-ENGINE-001: render through the resolved engine when one is selected.
         tts_engine = _resolve_engine(args, project)
-        render_kwargs = {"engine": tts_engine} if tts_engine is not None else {}
+        # Omit the engine kwarg entirely when none was resolved so the default
+        # voice-soundboard path is unchanged (and visibly absent to callers).
+        engine_kwargs: dict[str, Any] = (
+            {"engine": tts_engine} if tts_engine is not None else {}
+        )
         path = render_chapter(
             preview_chapter,
             project.casting,
             output_path,
-            **render_kwargs,
+            **engine_kwargs,
         )
 
         _out(f"\nPreview saved: {path}")
@@ -7267,7 +7277,9 @@ def cmd_sample(args) -> int:
 
         # FT-ENGINE-001: render through the resolved engine when one is selected.
         tts_engine = _resolve_engine(args, project)
-        sample_kwargs = {"engine": tts_engine} if tts_engine is not None else {}
+        engine_kwargs: dict[str, Any] = (
+            {"engine": tts_engine} if tts_engine is not None else {}
+        )
         path = render_sample(
             project,
             from_chapter=from_chapter,
@@ -7276,7 +7288,7 @@ def cmd_sample(args) -> int:
             output_path=Path(output) if output else None,
             output_profile=output_profile,
             bitrate=bitrate,
-            **sample_kwargs,
+            **engine_kwargs,
         )
 
         _out(f"\nSample saved: {path}")
@@ -7476,7 +7488,7 @@ def cmd_podcast(args) -> int:
                 return rc
 
             _out(f"Rendering {len(project.chapters)} chapter file(s) ({fmt})...")
-            render_kwargs = dict(
+            render_kwargs: dict[str, Any] = dict(
                 resume=True,
                 jobs=getattr(args, "jobs", 1),
                 force=bool(getattr(args, "force", False)),

@@ -10,10 +10,19 @@ from __future__ import annotations
 import importlib.util
 import logging
 import sys
+from collections.abc import Iterable
+from typing import Protocol, runtime_checkable
 
 from audiobooker.errors import AudiobookerError, ErrorDetail
 
 logger = logging.getLogger("audiobooker.casting")
+
+
+@runtime_checkable
+class _ListsVoices(Protocol):
+    """An engine that advertises its own voice catalog (FT-ENGINE-001)."""
+
+    def list_voices(self) -> Iterable[str]: ...
 
 # The optional dependency that supplies the voice catalog. Kept as a constant so
 # the "absent vs drifted" branch below compares against one spelling.
@@ -194,7 +203,7 @@ def get_available_voices(engine: object | None = None) -> set[str]:
     # FT-ENGINE-001: prefer an engine that advertises its own voices. Callers
     # must tolerate the method's absence, so probe with hasattr() rather than
     # assuming it exists on the Protocol.
-    if engine is not None and hasattr(engine, "list_voices"):
+    if isinstance(engine, _ListsVoices):
         voices = engine.list_voices()
         # Engines return a list (voice_suggester protocol); normalize to a set
         # so downstream set algebra (validate_voices) keeps working unchanged.

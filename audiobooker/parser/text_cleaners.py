@@ -12,6 +12,7 @@ import html
 import json
 import logging
 import re
+from collections.abc import Mapping
 from collections.abc import Set as AbstractSet
 from pathlib import Path
 from typing import Callable, Optional
@@ -529,29 +530,39 @@ def _load_csv_into(text: str, overrides: dict, types: dict) -> None:
         types[word] = etype
 
 
-def save_lexicon(path, overrides: dict[str, str]) -> None:
+def save_lexicon(
+    path, overrides: Mapping[str, "str | Mapping[str, str]"]
+) -> None:
     """Save a pronunciation lexicon to CSV or JSON (FT-PARSE-001).
 
     Format is chosen by extension: ``.json`` writes JSON, everything else writes
     CSV with a ``word,replacement,type`` header.
 
-    ``type=phoneme`` entries are kept DISTINCT: if ``overrides`` is a
-    :class:`Lexicon` (as returned by :func:`load_lexicon`), each entry's type is
-    re-emitted from its ``.types`` map, so phoneme entries round-trip
-    losslessly. Plain dicts and entries with no recorded type default to
-    ``text``.
+    ``overrides`` may be either a flat ``{word: replacement}`` map (e.g. a
+    :class:`Lexicon` as returned by :func:`load_lexicon`) or the rich
+    ``{word: {"replacement": ..., "type": ...}}`` form. ``type=phoneme`` entries
+    are kept DISTINCT: for a :class:`Lexicon` each entry's type is re-emitted
+    from its ``.types`` map; for the rich form it comes from the per-entry
+    ``"type"`` key. Entries with no recorded type default to ``text``.
     """
     p = Path(path)
     types: dict[str, str] = getattr(overrides, "types", {}) or {}
+
+    def _entry(word: str, repl: "str | Mapping[str, str]") -> tuple[str, str]:
+        """Normalize flat and rich entries to (replacement, type)."""
+        if isinstance(repl, Mapping):
+            return (
+                str(repl.get("replacement", "")),
+                str(repl.get("type") or types.get(word, _LEXICON_TEXT_TYPE)),
+            )
+        return repl, types.get(word, _LEXICON_TEXT_TYPE)
 
     if p.suffix.lower() == ".json":
         # Emit the explicit {word: {replacement, type}} form so types survive.
         out: dict[str, dict[str, str]] = {}
         for word, repl in overrides.items():
-            out[word] = {
-                "replacement": repl,
-                "type": types.get(word, _LEXICON_TEXT_TYPE),
-            }
+            replacement, entry_type = _entry(word, repl)
+            out[word] = {"replacement": replacement, "type": entry_type}
         p.write_text(
             json.dumps(out, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
@@ -566,5 +577,6 @@ def save_lexicon(path, overrides: dict[str, str]) -> None:
     writer = csv.writer(buf, lineterminator="\n")
     writer.writerow(["word", "replacement", "type"])
     for word, repl in overrides.items():
-        writer.writerow([word, repl, types.get(word, _LEXICON_TEXT_TYPE)])
+        replacement, entry_type = _entry(word, repl)
+        writer.writerow([word, replacement, entry_type])
     p.write_text(buf.getvalue(), encoding="utf-8")
