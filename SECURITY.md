@@ -34,7 +34,7 @@ Please include:
 
 ## Scope
 
-Audiobooker is a **CLI tool** for converting EPUB/TXT books into narrated audiobooks.
-- **Data accessed:** Reads EPUB/TXT files from local filesystem. Writes audio files (M4B/MP3) and cache manifests to output directories. Optionally uses voice-soundboard for TTS rendering and FFmpeg for audio assembly.
+Audiobooker is a **CLI tool** for converting books — EPUB, PDF, DOCX, TXT, Markdown, and folders of per-chapter text/Markdown files — into narrated audiobooks.
+- **Data accessed:** Reads EPUB, PDF, DOCX, TXT, and Markdown files (and folders of per-chapter text/Markdown files) from the local filesystem. Writes audio files (M4B/MP3) and cache manifests to output directories. Optionally uses voice-soundboard for TTS rendering and FFmpeg for audio assembly.
 - **Data NOT accessed:** No network requests. No telemetry. No user data storage. No credentials or tokens.
 - **Permissions required:** Read access to input book files. Write access to output directories. Optional: FFmpeg binary on PATH for audio assembly.

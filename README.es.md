@@ -34,7 +34,7 @@ npx @mcptoolshop/audiobooker --help
 **Python (CLI):**
 ```bash
 pipx install audiobooker-ai            # isolated CLI
-uvx audiobooker --help                 # zero-install trial
+uvx --from audiobooker-ai audiobooker --help   # zero-install trial
 pip install "audiobooker-ai[render]"   # with the TTS voice engine
 ```
 
