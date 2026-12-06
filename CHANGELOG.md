@@ -5,6 +5,50 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-06
+
+Audit-remediation release — six sessions of hardening the supply chain, the
+CI gates, and the test safety net around an unchanged audiobooker program.
+Same commands, same audio, same cache; what moved is the machinery that keeps
+them honest. Minor, not patch, because the trust model and the quality gates
+tightened in ways an integrator should notice.
+
+### Security
+
+- **`trust_project_config=False` by default.** A project-local
+  `.audiobookerrc` / `[tool.audiobooker]` table is no longer trusted blindly:
+  privileged keys (`tts_engine`, `compile_workers`, `parallel_compile`,
+  `booknlp_mode`, `utterance_cache`, and the `casting` / `lexicon` external-path
+  keys) are ignored with a warning when they ride along with an untrusted book.
+  Safe formatting preferences still apply, and the operator's own
+  `~/.audiobookerrc` stays trusted. See the new **Embedding in Services** guide
+  in `SECURITY.md`.
+- **Fail-closed parser ceilings.** EPUB/DOCX run a ZIP-bomb guard
+  (`audiobooker/parser/zip_guard.py`) that inspects the ZIP central directory
+  before decompressing anything; PDF enforces `max_pages` / `max_chapters`
+  ceilings; all parsers keep the 200 MB on-disk cap and parse document XML with
+  entity resolution, DTD loading, and network access disabled (XXE /
+  billion-laughs defense).
+- **Strict full-tree dependency audit.** The `dep-audit` CI job installs the
+  `render`/`pdf`/`docx` runtime extras and runs `pip-audit --strict`, so an
+  unresolvable or vulnerable transitive dependency is a RED, not a silent skip.
+- The uvx / PyPI install path for the published distribution is fixed.
+
+### Changed
+
+- **Ratcheted coverage floor.** The test suite grew with fast, in-memory unit
+  tests across the CLI exit-code/`--json` surfaces, dialogue-attribution
+  thresholds (0.30 warn / 0.60 fail) and turn-tracking across the `en`, `fr`,
+  `de`, `es`, `ja`, `it`, `pt` profiles, `utterance_cache` invalidation and
+  pause preservation, `RenderFailureReport`, and the parser/renderer
+  error/fallback paths. The CI `--cov-fail-under` floor was raised accordingly.
+- **Zero Pyright errors.** The type-check gate is at `MAX_ERRORS=0` with an
+  empty identity baseline; the historical residual baseline is retired.
+- **Real CI smoke coverage.** The 3.12 matrix cell installs the real FFmpeg
+  binary and runs the two-pass loudnorm / master-check smoke test instead of
+  self-skipping; the Windows release path gets a cp1252 console-encoding smoke
+  check so console output stays safe on the default Windows code page.
+
 ## [3.0.1] - 2026-11-07
 
 Maintenance release. Nothing in the audiobooker program itself changes: the
