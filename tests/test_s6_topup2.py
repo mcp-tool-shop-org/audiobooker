@@ -344,13 +344,15 @@ class TestPresetConfigRoot:
                 raise ImportError("blocked for test")
             return real_import(name, *args, **kwargs)
 
+        appdata = tmp_path / "AppData" / "Roaming"
         monkeypatch.setattr(builtins, "__import__", no_platformdirs)
-        monkeypatch.setattr(os, "name", "nt")
-        monkeypatch.setenv("APPDATA", str(tmp_path / "AppData" / "Roaming"))
+        monkeypatch.setattr(
+            presets, "os", types.SimpleNamespace(name="nt", environ={"APPDATA": str(appdata)})
+        )
         root = presets._config_root()
-        assert root.name == presets._APP_NAME
+        assert root == appdata / presets._APP_NAME
 
-    def test_fallback_windows_no_appdata(self, monkeypatch):
+    def test_fallback_windows_no_appdata(self, monkeypatch, tmp_path):
         from audiobooker.casting import presets
 
         real_import = builtins.__import__
@@ -361,11 +363,10 @@ class TestPresetConfigRoot:
             return real_import(name, *args, **kwargs)
 
         monkeypatch.setattr(builtins, "__import__", no_platformdirs)
-        monkeypatch.setattr(os, "name", "nt")
-        monkeypatch.delenv("APPDATA", raising=False)
+        monkeypatch.setattr(presets, "os", types.SimpleNamespace(name="nt", environ={}))
+        monkeypatch.setattr(presets.Path, "home", staticmethod(lambda: tmp_path))
         root = presets._config_root()
-        assert root.name == presets._APP_NAME
-        assert "Roaming" in root.parts
+        assert root == tmp_path / "AppData" / "Roaming" / presets._APP_NAME
 
 
 # ---------------------------------------------------------------------------
