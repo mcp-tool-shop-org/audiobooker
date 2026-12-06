@@ -11,7 +11,7 @@ repos:
     # both together, deliberately, never independently -- confirmed
     # `ruff check .` is clean under 0.16.6 (this repo's actual installed
     # version) before making this change.
-    rev: v0.16.6
+    rev: v0.17.6
     hooks:
       - id: ruff
         args: [--fix]
