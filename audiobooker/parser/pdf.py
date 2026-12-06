@@ -522,7 +522,7 @@ def parse_pdf(
     chapter_patterns = _compile_chapter_patterns(profile)
     profile_code = profile.code if profile is not None else "en"
     try:
-        import fitz  # pymupdf
+        import fitz  # type: ignore[import-not-found]  # pymupdf
     except ImportError:
         raise ImportError(
             "pymupdf is required for PDF parsing. "
@@ -563,7 +563,8 @@ def parse_pdf(
         get_toc = getattr(doc, "get_toc", None)
         if callable(get_toc):
             try:
-                outline = list(get_toc(simple=True) or [])
+                raw_toc = get_toc(simple=True)
+                outline = list(raw_toc) if isinstance(raw_toc, list) else []
             except Exception as e:  # malformed/absent outline must not abort
                 logger.debug("PDF outline unavailable for '%s': %s", path.name, e)
 

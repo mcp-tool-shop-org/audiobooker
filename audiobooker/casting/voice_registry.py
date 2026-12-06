@@ -210,7 +210,7 @@ def get_available_voices(engine: object | None = None) -> set[str]:
         return set(voices)
 
     try:
-        from voice_soundboard.config import VOICES
+        from voice_soundboard.config import VOICES  # type: ignore[import-not-found]
     except ModuleNotFoundError as exc:
         # Branch on WHICH module was missing. Only the top-level package being
         # absent means "not installed"; a missing submodule means the package is

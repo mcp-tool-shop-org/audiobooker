@@ -222,10 +222,11 @@ def check_pyright_gate() -> None:
     cap = re.search(r"(?m)^MAX_ERRORS\s*=\s*(\d+)\s*(?:#.*)?$", text)
     if not cap:
         fail("check_pyright_gate.py: MAX_ERRORS assignment missing")
-    elif int(cap.group(1)) > 28:
+    elif int(cap.group(1)) > 0:
         fail(
-            f"check_pyright_gate.py: MAX_ERRORS={cap.group(1)} exceeds residual "
-            "cap 28 (raising it makes the required check vacuous)"
+            f"check_pyright_gate.py: MAX_ERRORS={cap.group(1)} exceeds the "
+            "zero-residual ceiling (all pyright errors are paid down; raising "
+            "it above 0 makes the required check vacuous)"
         )
     if "generalDiagnostics" not in text:
         fail(

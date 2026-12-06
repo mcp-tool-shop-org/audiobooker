@@ -16,10 +16,13 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import Optional, Protocol, TypedDict, runtime_checkable
+from typing import TYPE_CHECKING, Optional, Protocol, TypedDict, runtime_checkable
 
 from audiobooker.language.profile import LanguageProfile, get_profile
 from audiobooker.models import CastingTable
+
+if TYPE_CHECKING:
+    from audiobooker.project import AudiobookProject
 
 logger = logging.getLogger("audiobooker.casting.suggester")
 
@@ -198,7 +201,7 @@ def _load_runtime_voice_metadata() -> None:
         return
     _RUNTIME_METADATA_LOADED = True
     try:
-        from voice_soundboard.config import VOICES
+        from voice_soundboard.config import VOICES  # type: ignore[import-not-found]
         for vid, vdata in VOICES.items():
             meta = {}
             if isinstance(vdata, dict):
@@ -776,3 +779,124 @@ def audition_voices(
         })
 
     return audition_list
+
+
+# ---------------------------------------------------------------------------
+# FT-CAST-021: Bulk cast-fill helper (backs the ``cast-fill`` CLI command)
+# ---------------------------------------------------------------------------
+
+_NARRATOR_SPEAKERS = frozenset({"narrator", "narration"})
+
+
+def bulk_fill_voices(
+    project: "AudiobookProject",
+    *,
+    voices: Optional[list[str]] = None,
+    narrator: Optional[str] = None,
+    minor_voice: Optional[str] = None,
+    minor_threshold: int = 5,
+    gender: Optional[str] = None,
+    overwrite: bool = False,
+) -> dict[str, str]:
+    """Bulk-assign voices to a project's detected speakers (FT-CAST-021).
+
+    Casting-owned helper behind ``audiobooker cast-fill``. Resolves every
+    detected speaker to a voice from the supplied explicit pools and applies
+    the assignment to ``project`` via :meth:`AudiobookProject.cast` (the caller
+    saves the project). Returns ``{speaker: voice_id}`` for every speaker that
+    was (re)assigned in this pass.
+
+    The actual round-robin + diversity scoring is delegated to
+    :meth:`VoiceSuggester.bulk_assign`; this wrapper only maps the CLI's
+    flag-shaped pools onto that method's per-bucket pools and handles the
+    narrator role explicitly.
+
+    Args:
+        project: Loaded project with compiled chapters (speakers + line counts
+            are read from ``project.chapters``).
+        voices: Round-robin pool for ordinary (major) speakers.
+        narrator: Voice for the narrator role. Assigned directly, outside the
+            gendered round-robin.
+        minor_voice: Voice for minor speakers (<= ``minor_threshold`` lines).
+            Falls back to ``voices`` when not given.
+        minor_threshold: Line count at/under which a speaker counts as minor.
+        gender: Restrict the round-robin to speakers whose inferred gender
+            matches (``"male"``/``"female"``). ``None`` fills every speaker.
+        overwrite: Also reassign speakers that are already cast.
+
+    Returns:
+        ``{speaker: voice_id}`` for the speakers assigned in this pass.
+    """
+    casting = project.casting
+
+    # Per-speaker line counts and sample utterances, keyed by the RAW speaker
+    # name (the same keys bulk_assign round-robins over).
+    line_counts: dict[str, int] = {}
+    speaker_utterances: dict[str, list[str]] = {}
+    for chapter in project.chapters:
+        for utt in chapter.utterances:
+            line_counts[utt.speaker] = line_counts.get(utt.speaker, 0) + 1
+            speaker_utterances.setdefault(utt.speaker, []).append(utt.text)
+
+    def _already_cast(name: str) -> bool:
+        char = casting.characters.get(casting.normalize_key(name))
+        return char is not None and bool(char.voice)
+
+    detected = sorted(project.get_detected_speakers())
+    assignments: dict[str, str] = {}
+
+    # Narrator role — assigned directly, not through the gendered pools.
+    narrator_speakers = [s for s in detected if s.lower() in _NARRATOR_SPEAKERS]
+    if narrator:
+        for speaker in narrator_speakers:
+            if overwrite or not _already_cast(speaker):
+                project.cast(speaker, narrator)
+                assignments[speaker] = narrator
+
+    # Everyone else goes through the diversity-aware round-robin.
+    remaining = [s for s in detected if s.lower() not in _NARRATOR_SPEAKERS]
+    pool_major = list(voices or [])
+    pool_minor = [minor_voice] if minor_voice else list(pool_major)
+
+    if pool_major or pool_minor:
+        voice_pools: dict[str, list[str]] = {}
+        # Restricting to one gender means only that gender's buckets carry a
+        # pool; speakers inferred as the other gender get an empty pool and are
+        # left untouched (the documented "restrict the round-robin" behavior).
+        bucket_genders = [gender] if gender else ["male", "female", "unknown"]
+        for bucket_gender in bucket_genders:
+            if pool_major:
+                voice_pools[f"{bucket_gender}_major"] = pool_major
+            if pool_minor:
+                voice_pools[f"{bucket_gender}_minor"] = pool_minor
+        if not gender and pool_major:
+            voice_pools["default"] = pool_major
+
+        # Honor existing casts for diversity; only reassign them with overwrite.
+        existing: dict[str, str] = {}
+        for speaker in remaining:
+            char = casting.characters.get(casting.normalize_key(speaker))
+            if char is not None and char.voice:
+                existing[speaker] = char.voice
+
+        targets = (
+            remaining if overwrite
+            else [s for s in remaining if not _already_cast(s)]
+        )
+
+        suggester = VoiceSuggester(profile=None)
+        result = suggester.bulk_assign(
+            targets,
+            line_counts=line_counts,
+            speaker_utterances=speaker_utterances,
+            voice_pools=voice_pools,
+            # bulk_assign's "major" is count >= threshold; our "minor" is
+            # count <= minor_threshold, so major starts one line above it.
+            major_line_threshold=minor_threshold + 1,
+            already_cast={} if overwrite else existing,
+        )
+        for speaker, voice_id in result.items():
+            project.cast(speaker, voice_id)
+            assignments[speaker] = voice_id
+
+    return assignments

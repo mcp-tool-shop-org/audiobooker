@@ -78,23 +78,33 @@ class TTSEngine(Protocol):
             "thread_safe": False,
         }
 
-    # FT-ENGINE-001: Optional voice discovery. Engines MAY implement this to
-    # advertise the voice IDs they support; callers MUST tolerate its absence
-    # (the built-in voice-soundboard engine does not implement it and instead
-    # falls back to voice_soundboard.config.VOICES — see voice_registry).
-    #
-    # Declared with a default body (rather than `...`) so this stays an OPTIONAL
-    # member: a class that omits list_voices() entirely still satisfies the
-    # Protocol, and runtime callers use hasattr()/getattr() to detect it.
-    def list_voices(self) -> list[str]:  # pragma: no cover - optional protocol member
-        """Return the voice IDs this engine supports (optional).
+    # FT-ENGINE-001: list_voices() is a genuinely OPTIONAL discovery hook — see
+    # the module-level attachment below. It is deliberately NOT declared in the
+    # Protocol body: PEP 544 has no notion of an optional member, so a method in
+    # the class body (even one with a default body) is REQUIRED of every
+    # implementer. Declaring it here wrongly rejected the built-in
+    # _VoiceSoundboardEngine and the _SerializedEngine wrapper, neither of which
+    # implements list_voices (the built-in deliberately does not — it falls back
+    # to voice_soundboard.config.VOICES; see voice_registry). Callers MUST probe
+    # with hasattr()/getattr() (or casting.voice_registry._ListsVoices), never
+    # isinstance against TTSEngine.
 
-        Returns:
-            A list of voice ID strings. Engines that do not implement voice
-            discovery simply omit this method; callers fall back to the
-            voice-soundboard catalog.
-        """
-        return []
+
+def _tts_engine_default_list_voices(self) -> list[str]:  # pragma: no cover - optional hook
+    """Return the voice IDs this engine supports (optional).
+
+    Engines MAY implement ``list_voices()`` to advertise their own catalog;
+    those that do not simply omit it and callers fall back to the
+    voice-soundboard catalog. Attached to :class:`TTSEngine` below purely so
+    ``hasattr(TTSEngine, "list_voices")`` holds and opt-in engines have a
+    documented signature to match — it is NOT a conformance requirement.
+    """
+    return []
+
+
+# Expose the optional hook on the Protocol class for discovery/documentation
+# without making it a structural conformance requirement (see the note above).
+TTSEngine.list_voices = _tts_engine_default_list_voices  # type: ignore[attr-defined]
 
 
 @dataclass

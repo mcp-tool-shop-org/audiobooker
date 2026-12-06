@@ -664,11 +664,19 @@ def _posix_name(name: str) -> str:
     return "/".join(segments)
 
 
-# Sentinel: a TOC href that matches more than one manifest document.
-_AMBIGUOUS_HREF = object()
+class _AmbiguousHref:
+    """Sentinel type: a TOC href that matches more than one manifest document."""
 
 
-def _match_doc_name(doc_name: str, docs_by_name: dict):
+# Sentinel instance returned by _match_doc_name when a href is ambiguous. A
+# dedicated type (not a bare object()) lets callers narrow with isinstance so
+# the resolved document name types as a plain ``str``.
+_AMBIGUOUS_HREF = _AmbiguousHref()
+
+
+def _match_doc_name(
+    doc_name: str, docs_by_name: dict
+) -> "str | _AmbiguousHref | None":
     """Resolve a TOC href's document path to a manifest entry name.
 
     Matching is anchored on path SEGMENT boundaries (PARSER-AMEND-9). The
@@ -732,7 +740,7 @@ def _chapters_from_toc(
         item = docs_by_name.get(doc_name)
         if item is None:
             matched = _match_doc_name(doc_name, docs_by_name)
-            if matched is _AMBIGUOUS_HREF:
+            if isinstance(matched, _AmbiguousHref):
                 logger.info(
                     "EPUB TOC href %r matches more than one manifest document — "
                     "the TOC is ambiguous, falling back to spine/document splitting.",
@@ -1031,7 +1039,10 @@ def _reconcile_toc_with_spine(
     spine_names = [name for name, _ in spine_entries]
     in_spine = set(spine_names)
 
-    by_doc: dict[str, list[Chapter]] = {}
+    # Chapter.source_file is Optional[str]; these TOC chapters always carry a
+    # document name, but key on the declared type so pyright is satisfied
+    # without a lossy coercion.
+    by_doc: dict[Optional[str], list[Chapter]] = {}
     for chapter in chapters:
         by_doc.setdefault(chapter.source_file, []).append(chapter)
 

@@ -4,12 +4,18 @@ The typecheck job is a branch-protection required context. continue-on-error
 made that context vacuous: 82 residuals still greened the check. A count-only
 cap is occupancy: any 82 errors pass, including a full turnover of the set.
 
+Session 4 paydown: the last 28 residuals were fixed (optional-dep import
+guards typed, the epub/pdf parser argument types narrowed, the cast-fill
+bulk_fill_voices helper implemented, and the _VoiceSoundboardEngine /
+_SerializedEngine TTSEngine-protocol conformance aligned). The cap is now 0 —
+pyright must emit ZERO errors on audiobooker/ and the identity baseline is
+empty. Any new error, of any class, reddens the required check.
+
 This script is the actual gate. It runs pyright and exits 1 if:
 
-- errorCount exceeds MAX_ERRORS, or
+- errorCount exceeds MAX_ERRORS (0), or
 - any error identity (relative-file:rule) is missing from
-  tools/pyright_baseline.txt (new residual class, even when count stays
-  at the cap)
+  tools/pyright_baseline.txt (now empty — every error is new)
 
 Every run prints the diagnostic list (file:rule:message) and an identity
 hash so CI can tell which errors, not only N. Lower the cap and prune the
@@ -27,20 +33,20 @@ import subprocess
 import sys
 
 # CI typecheck (pyright on ubuntu, `[dev]` only, no pdf/docx extras).
-# Session 3 paydown: the five genuine-type-error clusters (project.py,
-# cli.py, review.py, renderer/*, casting/* + models.py) were fixed with real
-# annotations/guards/narrowing, taking the CI count from 105 -> 28 and the
-# identity set from 35 -> 13. The residual 28 are almost all
-# reportMissingImports for optional deps CI does not install (voice_soundboard,
-# fitz, python-docx, booknlp, argcomplete, plyer) plus their attribute fallout,
-# the _VoiceSoundboardEngine/_SerializedEngine TTSEngine-protocol conformance
-# (Session 4 — needs a protocol split the contract tests track), the
-# cast-fill bulk_fill_voices stub, and the epub/pdf parser argument types
-# (Session 4). Cap tracks the CI environment the required check actually runs.
-# Identity baseline is the real gate. tools/check_ci_policy.py refuses above
-# this literal. Never raise without a tracked finding; lower it when residuals
-# are paid down.
-MAX_ERRORS = 28
+# Session 3 paydown fixed five genuine-type-error clusters (project.py,
+# cli.py, review.py, renderer/*, casting/* + models.py), taking the CI count
+# from 105 -> 28. Session 4 paid down the final 28: optional-dep import guards
+# are typed with narrow `# type: ignore[import-not-found]` (voice_soundboard,
+# fitz, python-docx, booknlp, argcomplete, plyer) so BOTH `[dev]`-only CI and
+# full installs typecheck at zero; the epub/pdf parser argument types were
+# narrowed with real sentinels/isinstance guards; cast-fill's bulk_fill_voices
+# helper was implemented; and the _VoiceSoundboardEngine/_SerializedEngine
+# TTSEngine-protocol conformance was aligned (list_voices made a genuinely
+# optional hook). Zero residuals remain, so the cap is 0: pyright must emit no
+# errors at all. The identity baseline (now empty) is still the belt-and-braces
+# gate. tools/check_ci_policy.py refuses any cap above 0. Never raise without a
+# tracked finding.
+MAX_ERRORS = 0
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BASELINE_PATH = ROOT / "tools" / "pyright_baseline.txt"
 

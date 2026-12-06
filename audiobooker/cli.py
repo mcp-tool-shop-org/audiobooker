@@ -1630,7 +1630,7 @@ def _enable_argcomplete(parser) -> None:
     driving completion, argcomplete handles the request and exits.
     """
     try:
-        import argcomplete
+        import argcomplete  # type: ignore[import-not-found]
     except ImportError:
         return
     try:
@@ -2395,7 +2395,7 @@ def cmd_completion(args) -> int:
 
     # Remind the user the optional dependency must be installed.
     try:
-        import argcomplete  # noqa: F401
+        import argcomplete  # type: ignore[import-not-found]  # noqa: F401
     except ImportError:
         print(
             "# NOTE: install the optional dependency first: "
@@ -3871,7 +3871,7 @@ def _send_notification(title: str, message: str) -> None:
 
     # Attempt 1: plyer
     try:
-        from plyer import notification as plyer_notify
+        from plyer import notification as plyer_notify  # type: ignore[import-not-found]
         plyer_notify.notify(title=title, message=message, timeout=10)
         return
     except (ImportError, Exception):

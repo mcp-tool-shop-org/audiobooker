@@ -472,7 +472,19 @@ class _SerializedEngine:
         with self._lock:
             return self._engine.synthesize(*args, **kwargs)
 
+    def capabilities(self) -> dict[str, bool]:
+        """Delegate the wrapped engine's capabilities (TTSEngine protocol).
+
+        Declared explicitly (rather than left to ``__getattr__``) so the
+        wrapper conforms to ``TTSEngine`` structurally; the result is identical
+        to the pre-wrapper engine's own ``capabilities()``.
+        """
+        return self._engine.capabilities()
+
     def __getattr__(self, name: str):
+        # Everything else — notably the OPTIONAL list_voices() — is delegated
+        # untouched, so an engine that omits list_voices() stays omitting it
+        # through the wrapper (callers probe with hasattr/getattr).
         return getattr(self._engine, name)
 
 # Structured logger for render operations
@@ -519,7 +531,7 @@ class _VoiceSoundboardEngine:
 
     def __init__(self):
         try:
-            from voice_soundboard.dialogue.engine import DialogueEngine
+            from voice_soundboard.dialogue.engine import DialogueEngine  # type: ignore[import-not-found]
         except ImportError:
             raise ImportError(
                 "voice-soundboard is required for rendering. "
@@ -544,6 +556,25 @@ class _VoiceSoundboardEngine:
             audio_path=result.audio_path,
             duration_seconds=result.duration_seconds,
         )
+
+    def capabilities(self) -> dict[str, bool]:
+        """Advertise the built-in engine's capabilities (TTSEngine protocol).
+
+        The voice-soundboard engine is stateful, so it does NOT opt into
+        concurrent ``synthesize()`` (``thread_safe`` stays False — see the
+        contract in ``protocols.TTSEngine.capabilities``). Returning the
+        conservative defaults explicitly keeps behavior identical to the prior
+        "no ``capabilities()`` method" state (``engine_is_thread_safe`` /
+        ``should_use_ssml`` already treated an absent method as all-False)
+        while satisfying the protocol structurally.
+        """
+        return {
+            "streaming": False,
+            "emotions": False,
+            "ssml": False,
+            "multi_speaker": False,
+            "thread_safe": False,
+        }
 
 
 # FT-ENGINE-001: Pluggable TTS engine registry.
