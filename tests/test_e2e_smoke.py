@@ -35,9 +35,11 @@ the parse/compile/persist half above, and the real-binary half below.
 """
 
 import logging
+import math
 import pytest
 import subprocess
 import tempfile
+import wave
 from pathlib import Path
 
 from tests.conftest import GOLDEN_BOOK_PATH
@@ -259,6 +261,104 @@ class TestEndToEndRealAudio:
                 logger.info("FFprobe output:\n%s", probe_result.stdout[:500])
             else:
                 logger.info("FFprobe failed: %s", probe_result.stderr)
+
+
+def _write_sine_wav(
+    path: Path,
+    *,
+    duration_s: float = 1.0,
+    freq: float = 220.0,
+    framerate: int = 24000,
+    amplitude: float = 0.3,
+) -> Path:
+    """Write a tiny mono 16-bit PCM sine-tone WAV with stdlib wave/math.
+
+    No numpy, no voice-soundboard, no TTS model — just enough real audio for
+    ffmpeg to concat, loudnorm and measure. Kept short (default 1s) so the
+    real-binary smoke test stays sub-second.
+    """
+    nframes = int(framerate * duration_s)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(framerate)
+        frames = bytearray()
+        peak = int(amplitude * 32767)
+        for i in range(nframes):
+            sample = int(peak * math.sin(2.0 * math.pi * freq * i / framerate))
+            frames += sample.to_bytes(2, "little", signed=True)
+        w.writeframes(bytes(frames))
+    return path
+
+
+class TestRealFFmpegMaster:
+    """End-to-end through the REAL ffmpeg binary — NO voice-soundboard.
+
+    Guarded ONLY by ``@requires_ffmpeg`` (not ``@requires_voice_soundboard``),
+    so installing the bare ffmpeg binary is enough to make it RUN rather than
+    skip. On the 3.12 CI leg (which installs ffmpeg) and locally with
+    ``ffmpeg`` on PATH, this exercises the real two-pass loudnorm +
+    ``master-check`` RMS measurement path end to end on synthetic WAVs built
+    with stdlib ``wave``/``math`` — no TTS model, no ``[render]`` extra, no
+    network. That is deliberately the gap the heavy TTS tier above cannot
+    fill: it proves the real muxer/measurer accept real audio.
+    """
+
+    @requires_ffmpeg
+    def test_assemble_m4b_and_master_check(self, tmp_path):
+        """assemble_m4b (two-pass loudnorm) + master_check on real ffmpeg."""
+        from audiobooker.renderer.ffmpeg_runner import RealFFmpegRunner
+        from audiobooker.renderer.output import (
+            assemble_m4b,
+            master_check,
+            reset_ffmpeg_cache,
+        )
+
+        # has_ffmpeg() already confirmed the binary at import; make sure the
+        # output module's own cached probe agrees (a prior test may have cached
+        # a False before ffmpeg was on PATH in this process).
+        reset_ffmpeg_cache()
+
+        runner = RealFFmpegRunner()
+        assert runner.available(), "ffmpeg binary not runnable via RealFFmpegRunner"
+
+        ch1 = _write_sine_wav(tmp_path / "ch1.wav", freq=220.0)
+        ch2 = _write_sine_wav(tmp_path / "ch2.wav", freq=330.0)
+        out_path = tmp_path / "smoke.m4b"
+
+        result = assemble_m4b(
+            [(ch1, "Chapter One", 1.0), (ch2, "Chapter Two", 1.0)],
+            out_path,
+            title="Real FFmpeg Smoke",
+            author="Audiobooker Test Suite",
+            chapter_pause_ms=100,
+            runner=runner,
+            normalize=True,          # exercises the two-pass loudnorm flow
+            loudnorm_profile="acx",
+        )
+
+        assert out_path.exists(), f"M4B not created: {out_path}"
+        assert out_path.stat().st_size > 0, "M4B is empty"
+        assert result.chapters_embedded, result.chapter_error
+        # The loudnorm pass must have actually encoded the shipped master; a
+        # best-effort fallback that dropped normalization would flip this.
+        assert result.mastering_applied, result.mastering_error
+
+        # master-check runs three real ffmpeg measurement passes; the RMS it
+        # reports must come from volumedetect, i.e. ffmpeg really measured the
+        # file rather than master_check degrading to the LUFS fallback.
+        check = master_check(out_path, profile="acx", runner=runner)
+        assert not any(
+            "ffmpeg not found" in f for f in check["failures"]
+        ), check["failures"]
+        assert check["measured_rms_db"] is not None, check
+        assert check["rms_source"] == "volumedetect", check
+        logger.info(
+            "master-check: RMS=%s dB peak=%s dBTP floor=%s dB",
+            check["measured_rms_db"],
+            check["measured_peak_db"],
+            check["measured_noise_floor_db"],
+        )
 
 
 if __name__ == "__main__":

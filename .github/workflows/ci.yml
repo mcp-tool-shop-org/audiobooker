@@ -114,8 +114,19 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
+      # Install the real ffmpeg binary on the 3.12 cell ONLY. The e2e smoke
+      # tier has a real-ffmpeg test (TestRealFFmpegMaster) guarded solely by
+      # @requires_ffmpeg — no voice-soundboard, no [render] extra — so with the
+      # binary present on this one leg it ACTUALLY RUNS real ffmpeg (two-pass
+      # loudnorm + master-check RMS verification) instead of self-skipping.
+      # 3.10/3.11 stay ffmpeg-free and skip it; no new job, no matrix growth,
+      # so the measured per-push billable minutes in the header block hold.
+      - name: Install ffmpeg (real-binary smoke)
+        if: matrix.python-version == '3.12'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
       - name: Ruff check
-        run: ruff check audiobooker/
+        run: ruff check audiobooker/ tests/ tools/
 
       - name: Import gate
         run: |
@@ -194,10 +205,14 @@ jobs:
           overwrite: true
 
       - name: Test CLI
+        # No `|| true` here: these three subcommands' --help must exit 0, or a
+        # broken argparse wiring (a bad default, a dangling required arg) would
+        # be swallowed and greened. check_ci_policy.py Planted-REDs any `|| true`
+        # inside a ci.yml run block to keep this honest.
         run: |
           audiobooker --help
-          audiobooker voices --help || true
-          audiobooker new --help || true
+          audiobooker voices --help
+          audiobooker new --help
 
   codecov:
     # Uploads what the test job saved, from a job of its own, so the OIDC
