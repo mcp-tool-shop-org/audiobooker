@@ -54,6 +54,42 @@ def _run_block_bodies(text: str) -> list[tuple[int, str]]:
     return bodies
 
 
+def _ci_job_body(text: str, job: str) -> str:
+    """Return the lines of a single top-level job block from a workflow.
+
+    Jobs are keyed at two-space indent (``  dep-audit:``); the body runs from
+    just after that key until the next two-space job key or EOF.
+    """
+    body: list[str] = []
+    in_job = False
+    for line in text.splitlines():
+        m = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", line)
+        if m:
+            if in_job:
+                break
+            in_job = m.group(1) == job
+            continue
+        if in_job:
+            body.append(line)
+    return "\n".join(body)
+
+
+def _strip_yaml_comments(block: str) -> str:
+    """Drop YAML/shell comments from a block.
+
+    A comment that merely *mentions* a flag (e.g. an explanatory
+    ``# ... --strict ...`` line) must not satisfy a check meant to inspect the
+    real command, or the tripwire greens even after the flag is dropped.
+    Removes whole-line comments and whitespace-preceded trailing ``# ...``.
+    """
+    kept: list[str] = []
+    for ln in block.splitlines():
+        if ln.lstrip().startswith("#"):
+            continue
+        kept.append(re.sub(r"\s+#.*$", "", ln))
+    return "\n".join(kept)
+
+
 def check_action_yml() -> None:
     text = (ROOT / "action.yml").read_text(encoding="utf-8")
     for lineno, line in _run_block_bodies(text):
@@ -129,6 +165,43 @@ def check_ci_yml() -> None:
         )
     if "check_pyright_gate.py" not in text:
         fail("ci.yml: typecheck does not invoke tools/check_pyright_gate.py")
+
+    # dep-audit is the supply-chain gate. Two edits would silently weaken it
+    # without ever turning the job RED, so Planted-RED both:
+    #   1. Dropping --strict lets an unresolvable dependency count as a skip
+    #      rather than a failure, so the audit greens while covering less.
+    #   2. Dropping the render/pdf/docx extras leaves the real runtime deps
+    #      (pymupdf, python-docx, voice-soundboard and their transitive
+    #      packages) installed nowhere in CI, hence audited nowhere -- the
+    #      job still passes, auditing only the bare base install.
+    dep_audit = _ci_job_body(text, "dep-audit")
+    if not dep_audit:
+        fail("ci.yml: no dep-audit job found (supply-chain audit gate missing)")
+    else:
+        # Inspect only executable lines: a comment that mentions `--strict`
+        # or the extras must not keep these tripwires green once the real
+        # command drops them.
+        dep_audit_code = _strip_yaml_comments(dep_audit)
+        if not re.search(
+            r"pip-audit\b[^\n]*(?:--strict\b|(?<![\w-])-S\b)", dep_audit_code
+        ):
+            fail(
+                "ci.yml: dep-audit does not run `pip-audit --strict` "
+                "(an unresolvable dependency becomes a silent skip, not a RED)"
+            )
+        extras_match = re.search(r"pip install[^\n]*\.\[([^\]]+)\]", dep_audit_code)
+        extras = (
+            {e for e in re.split(r"[,\s]+", extras_match.group(1)) if e}
+            if extras_match
+            else set()
+        )
+        missing = {"render", "pdf", "docx"} - extras
+        if missing:
+            fail(
+                "ci.yml: dep-audit install is missing the "
+                f"{', '.join(sorted(missing))} extra(s) "
+                "(pymupdf/python-docx/voice-soundboard audited nowhere in CI)"
+            )
 
 
 def check_pyright_gate() -> None:

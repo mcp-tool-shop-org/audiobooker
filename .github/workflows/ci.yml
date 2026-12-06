@@ -318,7 +318,14 @@ jobs:
           cache: 'pip'
       - run: |
           pip install pip-audit
-          pip install .
-      # --desc for descriptions, no --strict because audiobooker-ai
-      # is not on PyPI yet and pip-audit treats that as a strict error
-      - run: pip-audit --desc
+          # Install non-editably with runtime render/pdf/docx extras so every
+          # runtime dependency (ebooklib, lxml, pymupdf, python-docx,
+          # voice-soundboard, numpy, soundfile, pyyaml, cffi, pycparser) is
+          # present for auditing, then uninstall ONLY the local audiobooker-ai
+          # dist so pre-release version bumps (e.g. 3.1.0 before PyPI upload)
+          # do not trigger PackageNotFoundInIndex under --strict.
+          pip install ".[render,pdf,docx]"
+          pip uninstall -y audiobooker-ai
+      # --strict fails the whole audit if dependency collection fails for ANY
+      # package, so an unresolvable dep is a RED, not a silent skip.
+      - run: pip-audit --strict --desc
