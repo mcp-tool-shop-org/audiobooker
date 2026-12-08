@@ -73,7 +73,15 @@ jobs:
       - name: Install locked dependencies
         env:
           PY_VER: ${{ matrix.python-version }}
-        run: uv sync --locked --python "$PY_VER" --extra dev
+        run: |
+          if [ "$PY_VER" = "3.10" ]; then
+            uv venv --python "$PY_VER" .venv
+            uv pip compile pyproject.toml --extra dev --python-version "$PY_VER" -o /tmp/reqs-310.txt
+            printf '\n-e .\n' >> /tmp/reqs-310.txt
+            uv pip sync --python .venv/bin/python /tmp/reqs-310.txt
+          else
+            uv sync --locked --python "$PY_VER" --extra dev
+          fi
 
       # Install the real ffmpeg binary on the 3.12 cell ONLY.
       - name: Install ffmpeg (real-binary smoke)

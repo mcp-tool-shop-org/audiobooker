@@ -1,21 +1,15 @@
 # audiobooker: how it works
 
-Mapped at 2026-12-08 from commit bb929c6 by Atlas 1.28.0.
+Mapped at 2026-12-08 from commit 70af325 by Atlas 1.28.0.
 
 ## What this is
 
 11 parts, mostly Python (151 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 8 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.
 
-## What changed since 2026-12-06 (756bed4)
+## What changed since 2026-12-08 (bb929c6)
 
-- fuzz now imports audiobooker.
-- tests now imports fuzz.
-- CI's push trigger now also names `fuzz/**` and `uv.lock`.
-- CI now also checks fuzz/.
-- CI no longer runs audiobooker/cli.py.
-- And 5 more changes to doors.
-- fuzz is a new part, drawn from `fuzz/**`.
-- 6 files added and 13 changed content, across 6 parts.
+- pyproject.toml is now also read by .github/workflows/ci.yml.
+- 3 files changed content, across 2 parts.
 
 ## What comes in
 
@@ -77,15 +71,15 @@ Mapped at 2026-12-08 from commit bb929c6 by Atlas 1.28.0.
 
 ## What tends to change together
 
-- **audiobooker/parser/epub.py** and **audiobooker/parser/pdf.py** changed together in 9 of 11 commits, inside the audiobooker part.
-- **tools/check_ci_policy.py** and **tools/check_pyright_gate.py** changed together in 6 of 9 commits, inside the tools part.
+- **audiobooker/parser/epub.py** and **audiobooker/parser/pdf.py** changed together in 9 of 12 commits, inside the audiobooker part.
 - **audiobooker/renderer/cache_manifest.py** and **audiobooker/renderer/hash_utils.py** changed together in 5 of 8 commits, inside the audiobooker part.
 - **audiobooker/parser/docx.py** and **audiobooker/parser/pdf.py** changed together in 6 of 10 commits, inside the audiobooker part.
 - **audiobooker/parser/pdf.py** and **audiobooker/parser/text.py** changed together in 6 of 10 commits, inside the audiobooker part.
+- **tools/check_ci_policy.py** and **tools/check_pyright_gate.py** changed together in 6 of 10 commits, inside the tools part.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
-Window: 180 days; a pair counts from 3 shared commits, since 6 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
