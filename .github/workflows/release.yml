@@ -1,46 +1,65 @@
 name: Release
 
+# Draft-first immutable release flow (org Immutable Releases = All repositories):
+#   1. Tag push `v*` runs `preflight` (locked build + twine check) and `windows-smoke`.
+#   2. `stage-draft` creates a DRAFT GitHub Release with dist/*, SHA-256 checksums,
+#      SLSA build provenance, and Cosign .sigstore.json bundles.
+#   3. `publish` uploads preflight dist/* to PyPI via OIDC Trusted Publishing.
+#   4. `publish-npm` publishes @mcptoolshop/audiobooker via OIDC Trusted Publishing
+#      (bundled npm in Node 26.14.0, no unpinned runtime `npm install`).
+#   5. `publish-release` seals the immutable GitHub Release (`--draft=false`),
+#      which fires `release: published` for docker.yml.
+
 on:
-  release:
-    types: [published]
+  push:
+    tags: ['v*']
   workflow_dispatch:
+
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # false: a second tag must not abort an in-flight OIDC upload. npm
-  # versions are immutable; cancelling mid-publish can ship one side.
+  # false: a second tag must not abort an in-flight OIDC upload.
   cancel-in-progress: false
 
 jobs:
-  # workflow_dispatch is kept so the button exists, but it must not look
-  # like a successful publish. Every real publish job is if: release.
-  # A skipped-all-jobs run would be Success (GitHub skipped-required-check).
+  # workflow_dispatch is kept so the button exists, but it must fail closed
+  # rather than look like a successful publish.
   dispatch-notice:
     if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
     steps:
       - name: Dispatch does not publish
         run: |
-          echo "::error::This workflow publishes only from a GitHub Release (on: release published). workflow_dispatch does not upload to PyPI or npm. Create a published GitHub Release to ship."
+          echo "::error::This workflow publishes only from a v* tag push (draft-first immutable release). workflow_dispatch does not upload to PyPI or npm. Push a vX.Y.Z tag to ship."
           exit 1
 
-  # Cheap python -m build + twine check on the release SHA. The wheel that
-  # passes twine is the wheel that publish uploads (artifact, not a second
-  # build). Not a second pytest suite; release-only, not per-push.
   preflight:
-    if: ${{ github.event_name == 'release' }}
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.12'
 
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
       - name: Verify tag matches pyproject.toml and npm/package.json
         run: |
-          PKG_VERSION=$(python3 tools/read_project_version.py pyproject.toml)
+          PKG_VERSION=$(uv run --no-sync python3 tools/read_project_version.py pyproject.toml)
           NPM_VERSION=$(node -p "require('./npm/package.json').version")
           TAG_VERSION="${GITHUB_REF_NAME#v}"
           echo "tag=${TAG_VERSION} pkg=${PKG_VERSION} npm=${NPM_VERSION}"
@@ -49,18 +68,12 @@ jobs:
             exit 1
           fi
 
-      - name: Build sdist and wheel (pinned frontend) and twine check
+      - name: Build sdist and wheel (locked build frontend) and twine check
         run: |
-          python -m pip install --upgrade \
-            pip==26.2.1 \
-            build==1.5.0 \
-            setuptools==84.0.0 \
-            wheel==0.48.0 \
-            twine==7.0.0
-          # --no-isolation so the pins above actually produce the metadata,
-          # rather than PEP 517 isolation re-fetching setuptools>=61.0 unbounded.
-          python -m build --no-isolation
-          python -m twine check dist/*
+          uv sync --locked --python 3.12 --group build
+          # --no-isolation so the locked build group produces the metadata.
+          uv run --no-sync python -m build --no-isolation
+          uv run --no-sync python -m twine check dist/*
           echo "preflight dist identity:"
           ls -l dist
           sha256sum dist/*
@@ -73,67 +86,119 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Windows console smoke guard. The product ships to Windows users whose
-  # console defaults to a legacy ANSI code page (cp1252), where printing a
-  # character outside that page raises UnicodeEncodeError and aborts a render.
-  # This job runs the base package (`pip install .`, no [render] — fast, no
-  # heavy ML deps) under PYTHONIOENCODING=cp1252 and drives the two surfaces
-  # that actually write to that console: the CLI --help screens and
-  # RenderProgressTracker's status/summary lines. A regression there turns
-  # this job RED on the release run.
-  #
-  # Deliberately NOT wired into the required per-push/PR CI (ci.yml), and
-  # deliberately NOT a `needs:` of publish: Windows runners bill at 2x, and
-  # the existing release.yml dependency chain (publish needs preflight,
-  # publish-npm needs [preflight, publish]) is pinned by tools/check_ci_policy.py
-  # — rewriting publish's `needs` to add this job would trip that gate. Gating
-  # on `github.event_name == 'release'` keeps it off routine push/PR CI and
-  # off the workflow_dispatch no-op, so it costs Windows minutes only on an
-  # actual publish.
+  # Windows console smoke guard under cp1252.
   windows-smoke:
-    if: ${{ github.event_name == 'release' }}
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.12'
 
-      - name: Install base package (no [render])
-        run: |
-          python -m pip install --upgrade pip
-          pip install .
+      - name: Install locked base package (no [render])
+        run: uv sync --locked --python 3.12 --no-dev
 
-      # cp1252 is the legacy Windows console code page where an out-of-page
-      # character raises UnicodeEncodeError. Forcing it here reproduces the
-      # failing console locally on the runner instead of hoping the default is
-      # UTF-8. No `|| true`: each command's exit code must stand on its own.
       - name: CLI + console smoke under cp1252
         shell: bash
         env:
           PYTHONIOENCODING: cp1252
         run: |
-          audiobooker --help
-          audiobooker new --help
-          python -c "from audiobooker.renderer.progress import RenderProgressTracker; t = RenderProgressTracker(total_chapters=2); t.start_chapter(0, 'Chapter 1', word_count=100); t.finish_chapter(0, 1.0); t.mark_cached(1, 'Chapter 2'); print(t.summary()); print(t.format_chapter_status(0, 'Chapter 1'))"
+          uv run --no-sync audiobooker --help
+          uv run --no-sync audiobooker new --help
+          uv run --no-sync python -c "from audiobooker.renderer.progress import RenderProgressTracker; t = RenderProgressTracker(total_chapters=2); t.start_chapter(0, 'Chapter 1', word_count=100); t.finish_chapter(0, 1.0); t.mark_cached(1, 'Chapter 2'); print(t.summary()); print(t.format_chapter_status(0, 'Chapter 1'))"
+
+  stage-draft:
+    name: Attest, sign & stage draft GitHub Release
+    needs: [preflight, windows-smoke]
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download preflight dist
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pypi-dist
+          path: release-assets
+
+      - name: Generate SHA-256 checksums
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          pushd release-assets >/dev/null
+          sha256sum *.whl *.tar.gz > "checksums-${VERSION}.txt"
+          cat "checksums-${VERSION}.txt"
+          popd >/dev/null
+
+      - name: Attest SLSA build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: "release-assets/*"
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign release artifacts (.sigstore.json)
+        run: |
+          set -euo pipefail
+          for artifact in release-assets/*.whl release-assets/*.tar.gz release-assets/checksums-*.txt; do
+            cosign sign-blob --yes --bundle "${artifact}.sigstore.json" "${artifact}"
+          done
+          ls -la release-assets/
+
+      - name: Stage signed assets onto draft GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$REPO" >/dev/null 2>&1; then
+            IS_DRAFT="$(gh release view "$RELEASE_TAG" --repo "$REPO" --json isDraft --jq '.isDraft')"
+            if [ "$IS_DRAFT" = "true" ]; then
+              gh release upload "$RELEASE_TAG" release-assets/* --clobber --repo "$REPO"
+            else
+              echo "::error::Immutable release $RELEASE_TAG is already published; refusing to mutate."
+              exit 1
+            fi
+          else
+            gh release create "$RELEASE_TAG" \
+              --repo "$REPO" \
+              --draft \
+              --verify-tag \
+              --title "audiobooker ${RELEASE_TAG}" \
+              --generate-notes \
+              release-assets/*
+          fi
 
   publish:
-    # Only on a real release — workflow_dispatch has no release tag to check
-    # against pyproject.toml, and dispatching this job from an arbitrary ref
-    # must not be able to reach PyPI. Consumes the preflight artifact (the
-    # bytes twine checked), not a second independent build.
-    needs: preflight
-    if: ${{ github.event_name == 'release' }}
+    needs: [preflight, stage-draft]
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: pypi
     permissions:
+      contents: read
       id-token: write  # OIDC trusted publishing
     steps:
       - name: Fetch preflight dist
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: pypi-dist
           path: dist
@@ -153,46 +218,40 @@ jobs:
         with:
           print-hash: true
           packages-dir: dist
+          skip-existing: true
 
-  # npm launcher (@mcptoolshop/audiobooker). Publishes via the Trusted Publisher
-  # configured on npmjs.com (GitHub Actions, this repo, workflow release.yml).
-  # needs publish so a live pypa/OIDC reject cannot ship npm 3.0.0 against a
-  # PyPI version that is not there (the npx launcher would then pip-install
-  # a missing audiobooker-ai==VERSION).
   publish-npm:
     name: Publish npm launcher
-    # Only on a real release — npm rejects republishing an existing version, and
-    # the tag-vs-package.json check needs a vX.Y.Z ref (not a workflow_dispatch).
     needs: [preflight, publish]
-    if: ${{ github.event_name == 'release' }}
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       id-token: write  # npm provenance via OIDC
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '22'
+          persist-credentials: false
+
+      - name: Set up Node (bundled npm >= 11.5 for OIDC)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.14.0'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Install pinned npm in a sandbox for OIDC trusted publishing
+      - name: Verify bundled npm supports OIDC trusted publishing
         run: |
-          SANDBOX="$HOME/.npm-cli-sandbox"
-          mkdir -p "$SANDBOX"
-          pushd "$SANDBOX" >/dev/null
-          echo '{"name":"npm-cli-sandbox","version":"0.0.0","private":true}' > package.json
-          # PINNED. This binary performs the OIDC exchange for `npm publish`
-          # below, so it gets the same exact-version discipline as every
-          # actions/* step in this file — `npm@latest` would let the registry
-          # pick the publish-credential binary at run time. Last verified
-          # 2026-09-14 (registry `latest` dist-tag at time of pin).
-          npm install --no-save --no-audit --no-fund --silent npm@12.0.2
-          popd >/dev/null
-          echo "$SANDBOX/node_modules/.bin" >> "$GITHUB_PATH"
-          "$SANDBOX/node_modules/.bin/npm" --version
+          NPM_VER="$(npm --version)"
+          echo "Bundled npm version: ${NPM_VER}"
+          node -e '
+            const ver = process.argv[1];
+            const [maj, min] = ver.split(".").map((n) => Number.parseInt(n, 10));
+            if (!Number.isFinite(maj) || !Number.isFinite(min) || maj < 11 || (maj === 11 && min < 5)) {
+              console.error(`::error::npm >= 11.5.0 is required for OIDC trusted publishing, got ${ver}`);
+              process.exit(1);
+            }
+          ' "${NPM_VER}"
 
       - name: Verify tag matches npm/package.json version
         run: |
@@ -203,17 +262,32 @@ jobs:
             echo "::error::Tag ${TAG_VERSION} does not match npm/package.json ${PKG_VERSION}"
             exit 1
           fi
-          echo "::notice::npm @mcptoolshop/audiobooker@${PKG_VERSION} publishes only after PyPI job publish succeeded for the same tag (preflight dist/, not a second build)."
+          echo "::notice::npm @mcptoolshop/audiobooker@${PKG_VERSION} publishes only after PyPI job publish succeeded for the same tag."
 
-      # Shipcheck D5 requires the tarball to carry the CHANGELOG. npm cannot
-      # include a path above the package root, and the launcher deliberately
-      # has no changelog of its own — it ships the product's. Copying it here
-      # keeps one source of truth at the repo root instead of a second file
-      # that drifts. Verified failing before this step existed: the published
-      # 2.1.1 tarball contained README + LICENSE and no CHANGELOG.
       - name: Stage the changelog into the launcher package
         run: cp CHANGELOG.md npm/CHANGELOG.md
 
       - name: Publish launcher to npm (OIDC trusted publisher)
         working-directory: npm
         run: npm publish --provenance --access public
+
+  publish-release:
+    name: Seal immutable GitHub Release
+    needs: [stage-draft, publish, publish-npm]
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Publish immutable GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          IS_DRAFT="$(gh release view "$RELEASE_TAG" --repo "$REPO" --json isDraft --jq '.isDraft')"
+          if [ "$IS_DRAFT" = "true" ]; then
+            gh release edit "$RELEASE_TAG" --draft=false --repo "$REPO"
+          fi

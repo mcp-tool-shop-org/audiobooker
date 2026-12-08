@@ -1,23 +1,22 @@
-# Pin to Debian Bookworm slim; bump tag deliberately when upgrading Python.
+# Pin uv and Debian Bookworm slim by multi-arch manifest digest; bump deliberately.
 # Digest-pinned (not just tag-pinned) so two builds of the same commit can't
-# silently pull different bytes under the mutable `3.11-slim` tag. This is
-# the multi-arch index digest for `python:3.11-slim` on Docker Hub, resolved
-# 2026-09-14 via the registry API — re-resolve and bump both FROM lines
-# together on each deliberate Python/base-image bump (see comment above).
-FROM python:3.11-slim@sha256:9534e5a8e315485d4061ed659af0fd78a284c015f9b73661b41d6bab25604534 AS builder
+# silently pull different bytes under a mutable tag.
+FROM ghcr.io/astral-sh/uv:0.13.7@sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490 AS uv
+
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS builder
+COPY --from=uv /uv /bin/uv
 WORKDIR /build
-COPY pyproject.toml README.md LICENSE ./
+COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY audiobooker/ audiobooker/
-RUN python -m venv /opt/venv
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv
+# Install core only from the lockfile (keeps the image slim). voice-soundboard
+# (the TTS engine the `render` command needs) is on PyPI but pulls heavy ML deps,
+# so it is left out by design — add it at runtime or mount a wheel at /ext.
+RUN uv sync --locked --no-dev --no-editable
 ENV PATH="/opt/venv/bin:$PATH"
-# Install core only (keeps the image slim). voice-soundboard (the TTS engine the
-# `render` command needs) is on PyPI but pulls heavy ML deps, so it is left out
-# by design — add it at runtime with `pip install voice-soundboard`, or mount a
-# wheel at /ext. Everything except `render` works in this image as-is.
-RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir '.'
 
 # Pin to same slim digest as builder.
-FROM python:3.11-slim@sha256:9534e5a8e315485d4061ed659af0fd78a284c015f9b73661b41d6bab25604534
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
 # FFmpeg version is provided by Debian stable (bookworm); no separate pin needed.
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 # Explicit UID/GID (not left to useradd's default allocation) so an operator

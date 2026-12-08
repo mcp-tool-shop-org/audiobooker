@@ -11,7 +11,8 @@
     {
       "doors": 5,
       "importedBy": [
-        "examples"
+        "examples",
+        "fuzz"
       ],
       "importedByTests": [
         "tests"
@@ -30,30 +31,91 @@
       "kind": "part",
       "name": "tools",
       "partLabel": "tools"
+    },
+    {
+      "doors": 1,
+      "importedBy": [],
+      "importedByTests": [
+        "tests"
+      ],
+      "kind": "part",
+      "name": "fuzz",
+      "partLabel": "fuzz"
     }
   ],
   "changes": {
     "fileCounts": {
-      "added": 13,
+      "added": 6,
       "assigned": 0,
-      "changed": 5,
+      "changed": 13,
       "moved": 0,
-      "parts": 4,
+      "parts": 6,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "import-added",
+        "sentence": "fuzz now imports audiobooker.",
+        "subjects": [
+          "fuzz",
+          "audiobooker"
+        ]
+      },
+      {
+        "kind": "import-added",
+        "sentence": "tests now imports fuzz.",
+        "subjects": [
+          "tests",
+          "fuzz"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI's push trigger now also names `fuzz/**` and `uv.lock`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also checks fuzz/.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "fuzz/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI no longer runs audiobooker/cli.py.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "audiobooker/cli.py"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 5 more changes to doors.",
+        "subjects": []
+      },
+      {
+        "kind": "part",
+        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
+        "subjects": [
+          "fuzz"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-06; 13 files added and 5 changed content.",
+        "sentence": "6 files added and 13 changed content, across 6 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "930118aa9eab090f38777855a1da06fd4d136a32",
-      "generatedAt": "2026-12-06T09:18:30.164Z"
+      "commit": "756bed4c50c2ca4fbfc504c1e1dd7a91a3e2d4e3",
+      "generatedAt": "2026-12-06T10:10:58.376Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -137,16 +199,17 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 6 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "756bed4c50c2ca4fbfc504c1e1dd7a91a3e2d4e3",
+  "commit": "bb929c6a4cf179445629fd3a2e5206ecb120e192",
   "defaultBranch": "main",
-  "derived": "10 parts, mostly Python (147 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 7 doors; CI and Publish to GHCR each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.",
+  "derived": "11 parts, mostly Python (151 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 8 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.",
   "doors": [
     {
       "checks": [
         "audiobooker/",
+        "fuzz/",
         "tools/"
       ],
-      "checksCount": 2,
+      "checksCount": 3,
       "checksMore": 0,
       "file": ".github/workflows/ci.yml",
       "id": ".github/workflows/ci.yml",
@@ -162,9 +225,14 @@
           "files": 46
         },
         {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 3
+        },
+        {
           "boundary": "tests",
           "depth": 0,
-          "files": 96
+          "files": 97
         },
         {
           "boundary": "tools",
@@ -176,7 +244,6 @@
         "audiobooker/__init__.py",
         "audiobooker/casting/voice_registry.py",
         "audiobooker/casting/voice_suggester.py",
-        "audiobooker/cli.py",
         "audiobooker/language/en.py",
         "audiobooker/language/profile.py",
         "audiobooker/nlp/booknlp_adapter.py",
@@ -194,7 +261,7 @@
         "tools/check_ci_policy.py",
         "tools/check_pyright_gate.py"
       ],
-      "runsCount": 20,
+      "runsCount": 19,
       "runsMore": 112,
       "sends": [
         "uploads coverage to Codecov"
@@ -202,7 +269,7 @@
       "stages": [],
       "triggers": [
         "on a pull request to main",
-        "on a push to main touching 6 paths",
+        "on a push to main touching 8 paths",
         "or by hand"
       ]
     },
@@ -230,7 +297,8 @@
         "LICENSE",
         "README.md",
         "audiobooker/",
-        "pyproject.toml"
+        "pyproject.toml",
+        "uv.lock"
       ],
       "pushes": false,
       "reach": [
@@ -242,7 +310,7 @@
         {
           "boundary": "root",
           "depth": 0,
-          "files": 3
+          "files": 4
         },
         {
           "boundary": "tools",
@@ -273,14 +341,13 @@
         {
           "checks": [],
           "checksMore": 0,
-          "lead": "on a release event",
+          "lead": "on a tag push",
           "runs": [
-            "audiobooker/cli.py",
             "audiobooker/renderer/progress.py",
             "tools/read_project_version.py"
           ],
           "runsMore": 0,
-          "when": "on a release event"
+          "when": "on a tag push"
         }
       ],
       "id": ".github/workflows/release.yml",
@@ -291,7 +358,7 @@
         {
           "boundary": "audiobooker",
           "depth": 0,
-          "files": 38
+          "files": 1
         },
         {
           "boundary": "tools",
@@ -303,11 +370,11 @@
       "runsCount": 0,
       "runsMore": 0,
       "sends": [
-        "publishes to PyPI and @mcptoolshop/audiobooker to npm on a release event"
+        "publishes to PyPI and @mcptoolshop/audiobooker to npm, creates a GitHub release, and uploads release-assets/* and files named at run time to the release, on a tag push"
       ],
       "stages": [],
       "triggers": [
-        "when a release is published",
+        "when a tag matching `v*` is pushed",
         "or by hand"
       ],
       "untracked": "npm/CHANGELOG.md, which is not tracked"
@@ -341,6 +408,29 @@
       "triggers": [
         "on a pull request to main touching 2 paths",
         "on a push to main touching 2 paths",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a schedule (`13 14 * * 2`), Tuesday at 14:13 UTC",
         "or by hand"
       ]
     },
@@ -432,7 +522,13 @@
   "duplicates": [],
   "duplicatesLead": null,
   "duplicatesNote": [],
-  "edges": [],
+  "edges": [
+    {
+      "from": "fuzz",
+      "fromTests": false,
+      "to": "audiobooker"
+    }
+  ],
   "engine": "1.28.0",
   "generated": [
     {
@@ -443,7 +539,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-06T10:10:58.376Z",
+  "generatedAt": "2026-12-08T20:48:52.616Z",
   "limits": [
     "14 import sites name a declared dependency that shares its name with a local module (docx); they are read as the dependency, which is not in this repository.",
     "7 imports could not be resolved: `audiobooker/cli.py` imports a path built at run time, twice; `audiobooker/language/profile.py` imports a path built at run time; `tests/test_feat_f5_cli.py` imports a path built at run time; and 3 more.",
@@ -464,13 +560,14 @@
     "audiobooker": "audiobooker",
     "docs": "docs",
     "examples": "examples",
+    "fuzz": "fuzz",
     "npm": "npm",
     "root": "the repository root",
     "site": "the site",
     "tests": "tests",
     "tools": "tools"
   },
-  "parts": 10,
+  "parts": 11,
   "readers": [
     {
       "readers": [
@@ -622,32 +719,18 @@
       ]
     }
   ],
-  "startBeside": [
-    {
-      "files": [
-        "audiobooker/renderer/output.py",
-        "audiobooker/renderer/cache_manifest.py",
-        "audiobooker/renderer/hash_utils.py",
-        "audiobooker/renderer/progress.py",
-        "audiobooker/renderer/failure_report.py"
-      ],
-      "from": "audiobooker/renderer/engine.py"
-    }
-  ],
   "startDoor": ".github/workflows/ci.yml",
   "startHere": [
     ".github/workflows/ci.yml",
-    "audiobooker/cli.py",
-    "audiobooker/renderer/engine.py",
     "audiobooker/__init__.py",
     "audiobooker/models.py",
     "audiobooker/formats.py"
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 96,
+  "testFiles": 97,
   "testedBy": {
-    "audiobooker": 91,
+    "audiobooker": 92,
     "examples": 0,
     "tools": 0
   },

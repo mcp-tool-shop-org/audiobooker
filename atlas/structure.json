@@ -9,7 +9,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "0cf3dab433c4afcf0895a2bc32a2c46e958e8424c82a48b2949670294273b7b9",
+          "hash": "2dea4b882c5feb065d9cce9489febc1ce244819890ff5160b5dbc137c18d5a27",
           "path": ".github/dependabot.yml"
         },
         {
@@ -17,20 +17,24 @@
           "path": ".github/release.yml"
         },
         {
-          "hash": "7654a64380856e97e200995b9fff9ec27adc4cf25ce3e3f5411fdea3d2b1c138",
+          "hash": "e21b3c9437a9472c17886d7c3bec842b287ba6cb465d78d89ffdf17272d027a9",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "dfbb0def2cf588d5e12aa23f931ee6e311341751defc58653e1c95e31d843761",
+          "hash": "7b65f209a3b24681e6d37445f4ba25730d932c0ba19e89e213ab1f02497595d9",
           "path": ".github/workflows/docker.yml"
         },
         {
-          "hash": "d0c66b413b2103084b898ae659ac9a21f5f05e8efdd988d6b15054d19b7d428c",
+          "hash": "b8ff36f9c44bb43fa7ba6091284e132441f3251c67b6625aa7c89f1ea01f455f",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "a9c5333defa834ad2c9021585c3f723b608b6eb94a8eb5b1e5cf0eba01d55d23",
+          "hash": "f8d44597b76c906220d5986e9e00eb9698be80c54b592fbfe080fa64aa35f509",
           "path": ".github/workflows/release.yml"
+        },
+        {
+          "hash": "d9981c26ddf0c2c91323a818d720bd85be73c8605300147359499a994b5158ed",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -6437,100 +6441,100 @@
             {
               "in": "html_to_text",
               "kind": "except",
-              "line": 523
+              "line": 524
             },
             {
               "in": "_compose_extracted_title",
               "kind": "except",
-              "line": 558
+              "line": 559
             },
             {
               "in": "_flatten_toc",
               "kind": "except",
-              "line": 633
+              "line": 634
             },
             {
               "in": "_spine_document_names",
               "kind": "except",
-              "line": 934
+              "line": 935
             },
             {
               "in": "parse_epub",
               "kind": "except",
-              "line": 1164
-            },
-            {
-              "in": "parse_epub",
-              "kind": "raise",
               "line": 1165
             },
             {
               "in": "parse_epub",
               "kind": "raise",
-              "line": 1172
+              "line": 1166
             },
             {
               "in": "parse_epub",
               "kind": "raise",
-              "line": 1178
+              "line": 1173
             },
             {
               "in": "parse_epub",
               "kind": "raise",
-              "line": 1185
+              "line": 1179
             },
             {
               "in": "parse_epub",
               "kind": "raise",
-              "line": 1192
+              "line": 1186
+            },
+            {
+              "in": "parse_epub",
+              "kind": "raise",
+              "line": 1193
             },
             {
               "in": "parse_epub",
               "kind": "except",
-              "line": 1209
-            },
-            {
-              "in": "parse_epub",
-              "kind": "raise",
               "line": 1210
             },
             {
               "in": "parse_epub",
-              "kind": "except",
-              "line": 1215
+              "kind": "raise",
+              "line": 1211
             },
             {
               "in": "parse_epub",
-              "kind": "raise",
+              "kind": "except",
               "line": 1216
             },
             {
               "in": "parse_epub",
-              "kind": "except",
-              "line": 1221
+              "kind": "raise",
+              "line": 1217
             },
             {
               "in": "parse_epub",
-              "kind": "raise",
+              "kind": "except",
               "line": 1222
             },
             {
               "in": "parse_epub",
-              "kind": "except",
-              "line": 1283
+              "kind": "raise",
+              "line": 1223
             },
             {
               "in": "parse_epub",
               "kind": "except",
-              "line": 1293
+              "line": 1284
+            },
+            {
+              "in": "parse_epub",
+              "kind": "except",
+              "line": 1294
             },
             {
               "in": "parse_epub",
               "kind": "raise",
-              "line": 1381
+              "line": 1382
             }
           ],
-          "hash": "85f8b8b124dda75dd4ec3d2be868734b2e4b0108444c81c141386b113cd8057b",
+          "hash": "c2489ad6fc582870aa11a5e976b5f0dd77415e3f5120309edf1a9fccee9191e9",
           "importOrder": [
             "audiobooker/models.py",
             "audiobooker/language/profile.py",
@@ -9487,130 +9491,135 @@
             {
               "in": "check_ffmpeg",
               "kind": "except",
-              "line": 114
+              "line": 115
             },
             {
               "in": "get_audio_duration",
               "kind": "except",
-              "line": 162
+              "line": 163
             },
             {
               "in": "_generate_silence_file",
               "kind": "except",
-              "line": 303
+              "line": 306
             },
             {
               "in": "_generate_silence_file",
               "kind": "raise",
-              "line": 321
+              "line": 324
             },
             {
               "in": "concatenate_audio_files",
               "kind": "raise",
-              "line": 355
+              "line": 358
             },
             {
               "in": "concatenate_audio_files",
               "kind": "raise",
-              "line": 413
+              "line": 416
             },
             {
               "in": "_loudnorm_second_pass_filter",
               "kind": "except",
-              "line": 544
+              "line": 547
             },
             {
               "in": "_loudnorm_second_pass_filter",
               "kind": "except",
-              "line": 557
+              "line": 560
             },
             {
               "in": "assemble_m4b",
               "kind": "raise",
-              "line": 712
+              "line": 715
             },
             {
               "in": "assemble_m4b",
               "kind": "raise",
-              "line": 895
+              "line": 898
             },
             {
               "in": "assemble_mp3_chapters",
               "kind": "raise",
-              "line": 1065
+              "line": 1068
             },
             {
               "in": "assemble_mp3_chapters",
               "kind": "raise",
-              "line": 1153
+              "line": 1156
             },
             {
               "in": "_concat_to_single",
               "kind": "raise",
-              "line": 1273
+              "line": 1276
             },
             {
               "in": "assemble_opus",
               "kind": "raise",
-              "line": 1398
+              "line": 1401
             },
             {
               "in": "assemble_flac",
               "kind": "raise",
-              "line": 1466
+              "line": 1469
             },
             {
               "in": "assemble_wav",
               "kind": "raise",
-              "line": 1537
+              "line": 1540
             },
             {
               "in": "assemble_m4a_split",
               "kind": "raise",
-              "line": 1619
+              "line": 1622
             },
             {
               "in": "assemble_m4a_split",
               "kind": "raise",
-              "line": 1693
+              "line": 1696
             },
             {
               "in": "_parse_loudnorm_json",
               "kind": "except",
-              "line": 1724
+              "line": 1727
             },
             {
               "in": "_parse_volumedetect_mean_db",
               "kind": "except",
-              "line": 1743
+              "line": 1746
             },
             {
               "in": "_parse_astats_floor_db",
               "kind": "except",
-              "line": 1756
+              "line": 1759
             },
             {
               "in": "_to_float",
               "kind": "except",
-              "line": 1848
+              "line": 1851
             },
             {
               "in": "export_chapter_metadata",
               "kind": "raise",
-              "line": 1964
+              "line": 1967
             },
             {
               "in": "export_chapter_metadata",
               "kind": "raise",
-              "line": 1978
+              "line": 1981
+            },
+            {
+              "in": "_itunes_duration",
+              "kind": "except",
+              "line": 2050
             },
             {
               "in": "_item_get_float",
               "kind": "except",
-              "line": 2087
+              "line": 2096
             }
           ],
-          "hash": "689eb344bb024edb44cf46030dff24588b214733f6941371cc5a6cce08e7cf4a",
+          "hash": "5193a79d483a8db40770c719d45974edcda9c10e7196da492edcbda1fe8915bb",
           "importsFiles": [
             "audiobooker/models.py",
             "audiobooker/project.py",
@@ -9622,14 +9631,14 @@
             {
               "calls": [
                 {
-                  "line": 310,
+                  "line": 313,
                   "name": "RealFFmpegRunner",
                   "target": {
                     "file": "audiobooker/renderer/ffmpeg_runner.py"
                   }
                 },
                 {
-                  "line": 319,
+                  "line": 322,
                   "name": "run",
                   "target": null
                 }
@@ -9642,14 +9651,14 @@
             {
               "calls": [
                 {
-                  "line": 362,
+                  "line": 365,
                   "name": "RealFFmpegRunner",
                   "target": {
                     "file": "audiobooker/renderer/ffmpeg_runner.py"
                   }
                 },
                 {
-                  "line": 319,
+                  "line": 322,
                   "name": "run",
                   "target": null,
                   "via": "_generate_silence_file"
@@ -9663,12 +9672,12 @@
             {
               "calls": [
                 {
-                  "line": 451,
+                  "line": 454,
                   "name": "run",
                   "target": null
                 },
                 {
-                  "line": 1718,
+                  "line": 1721,
                   "name": "rfind",
                   "target": null,
                   "via": "_parse_loudnorm_json"
@@ -9682,13 +9691,13 @@
             {
               "calls": [
                 {
-                  "line": 451,
+                  "line": 454,
                   "name": "run",
                   "target": null,
                   "via": "_measure_loudnorm_input"
                 },
                 {
-                  "line": 1718,
+                  "line": 1721,
                   "name": "rfind",
                   "target": null,
                   "via": "_parse_loudnorm_json"
@@ -9702,13 +9711,13 @@
             {
               "calls": [
                 {
-                  "line": 451,
+                  "line": 454,
                   "name": "run",
                   "target": null,
                   "via": "_measure_loudnorm_input"
                 },
                 {
-                  "line": 1718,
+                  "line": 1721,
                   "name": "rfind",
                   "target": null,
                   "via": "_parse_loudnorm_json"
@@ -9722,32 +9731,32 @@
             {
               "calls": [
                 {
-                  "line": 719,
+                  "line": 722,
                   "name": "RealFFmpegRunner",
                   "target": {
                     "file": "audiobooker/renderer/ffmpeg_runner.py"
                   }
                 },
                 {
-                  "line": 319,
+                  "line": 322,
                   "name": "run",
                   "target": null,
                   "via": "_generate_silence_file"
                 },
                 {
-                  "line": 1718,
+                  "line": 1721,
                   "name": "rfind",
                   "target": null,
                   "via": "_parse_loudnorm_json"
                 },
                 {
-                  "line": 812,
+                  "line": 815,
                   "name": "run",
                   "target": null,
                   "via": "_concat_encode"
                 },
                 {
-                  "line": 362,
+                  "line": 365,
                   "name": "RealFFmpegRunner",
                   "target": {
                     "file": "audiobooker/renderer/ffmpeg_runner.py"
@@ -9755,7 +9764,7 @@
                   "via": "concatenate_audio_files"
                 },
                 {
-                  "line": 410,
+                  "line": 413,
                   "name": "run",
                   "target": null,
                   "via": "concatenate_audio_files"
@@ -9769,7 +9778,7 @@
             {
               "calls": [
                 {
-                  "line": 1069,
+                  "line": 1072,
                   "name": "RealFFmpegRunner",
                   "target": {
                     "file": "audiobooker/renderer/ffmpeg_runner.py"
@@ -9777,25 +9786,25 @@
                   "via": "assemble_mp3_chapters"
                 },
                 {
-                  "line": 1085,
+                  "line": 1088,
                   "name": "mkdir",
                   "target": null,
                   "via": "assemble_mp3_chapters"
                 },
                 {
-                  "line": 451,
+                  "line": 454,
                   "name": "run",
                   "target": null,
                   "via": "_measure_loudnorm_input"
                 },
                 {
-                  "line": 1718,
+                  "line": 1721,
                   "name": "rfind",
                   "target": null,
                   "via": "_parse_loudnorm_json"
                 },
                 {
-                  "line": 1136,
+                  "line": 1139,
                   "name": "run",
                   "target": null,
                   "via": "_encode"
@@ -9809,31 +9818,31 @@
             {
               "calls": [
                 {
-                  "line": 1069,
+                  "line": 1072,
                   "name": "RealFFmpegRunner",
                   "target": {
                     "file": "audiobooker/renderer/ffmpeg_runner.py"
                   }
                 },
                 {
-                  "line": 1085,
+                  "line": 1088,
                   "name": "mkdir",
                   "target": null
                 },
                 {
-                  "line": 451,
+                  "line": 454,
                   "name": "run",
                   "target": null,
                   "via": "_measure_loudnorm_input"
                 },
                 {
-                  "line": 1718,
+                  "line": 1721,
                   "name": "rfind",
                   "target": null,
                   "via": "_parse_loudnorm_json"
                 },
                 {
-                  "line": 1136,
+                  "line": 1139,
                   "name": "run",
                   "target": null,
                   "via": "_encode"
@@ -9847,7 +9856,7 @@
             {
               "calls": [
                 {
-                  "line": 310,
+                  "line": 313,
                   "name": "RealFFmpegRunner",
                   "target": {
                     "file": "audiobooker/renderer/ffmpeg_runner.py"
@@ -9855,19 +9864,19 @@
                   "via": "_generate_silence_file"
                 },
                 {
-                  "line": 319,
+                  "line": 322,
                   "name": "run",
                   "target": null,
                   "via": "_generate_silence_file"
                 },
                 {
-                  "line": 1718,
+                  "line": 1721,
                   "name": "rfind",
                   "target": null,
                   "via": "_parse_loudnorm_json"
                 },
                 {
-                  "line": 1251,
+                  "line": 1254,
                   "name": "run",
                   "target": null,
                   "via": "_encode"
@@ -9881,26 +9890,26 @@
             {
               "calls": [
                 {
-                  "line": 1404,
+                  "line": 1407,
                   "name": "RealFFmpegRunner",
                   "target": {
                     "file": "audiobooker/renderer/ffmpeg_runner.py"
                   }
                 },
                 {
-                  "line": 319,
+                  "line": 322,
                   "name": "run",
                   "target": null,
                   "via": "_generate_silence_file"
                 },
                 {
-                  "line": 1718,
+                  "line": 1721,
                   "name": "rfind",
                   "target": null,
                   "via": "_parse_loudnorm_json"
                 },
                 {
-                  "line": 1251,
+                  "line": 1254,
                   "name": "run",
                   "target": null,
                   "via": "_encode"
@@ -9914,26 +9923,26 @@
             {
               "calls": [
                 {
-                  "line": 1472,
+                  "line": 1475,
                   "name": "RealFFmpegRunner",
                   "target": {
                     "file": "audiobooker/renderer/ffmpeg_runner.py"
                   }
                 },
                 {
-                  "line": 319,
+                  "line": 322,
                   "name": "run",
                   "target": null,
                   "via": "_generate_silence_file"
                 },
                 {
-                  "line": 1718,
+                  "line": 1721,
                   "name": "rfind",
                   "target": null,
                   "via": "_parse_loudnorm_json"
                 },
                 {
-                  "line": 1251,
+                  "line": 1254,
                   "name": "run",
                   "target": null,
                   "via": "_encode"
@@ -9947,26 +9956,26 @@
             {
               "calls": [
                 {
-                  "line": 1544,
+                  "line": 1547,
                   "name": "RealFFmpegRunner",
                   "target": {
                     "file": "audiobooker/renderer/ffmpeg_runner.py"
                   }
                 },
                 {
-                  "line": 319,
+                  "line": 322,
                   "name": "run",
                   "target": null,
                   "via": "_generate_silence_file"
                 },
                 {
-                  "line": 1718,
+                  "line": 1721,
                   "name": "rfind",
                   "target": null,
                   "via": "_parse_loudnorm_json"
                 },
                 {
-                  "line": 1251,
+                  "line": 1254,
                   "name": "run",
                   "target": null,
                   "via": "_encode"
@@ -9980,26 +9989,26 @@
             {
               "calls": [
                 {
-                  "line": 1622,
+                  "line": 1625,
                   "name": "RealFFmpegRunner",
                   "target": {
                     "file": "audiobooker/renderer/ffmpeg_runner.py"
                   }
                 },
                 {
-                  "line": 451,
+                  "line": 454,
                   "name": "run",
                   "target": null,
                   "via": "_measure_loudnorm_input"
                 },
                 {
-                  "line": 1718,
+                  "line": 1721,
                   "name": "rfind",
                   "target": null,
                   "via": "_parse_loudnorm_json"
                 },
                 {
-                  "line": 1680,
+                  "line": 1683,
                   "name": "run",
                   "target": null,
                   "via": "_encode"
@@ -10013,7 +10022,7 @@
             {
               "calls": [
                 {
-                  "line": 1718,
+                  "line": 1721,
                   "name": "rfind",
                   "target": null
                 }
@@ -10026,30 +10035,30 @@
             {
               "calls": [
                 {
-                  "line": 1822,
+                  "line": 1825,
                   "name": "exists",
                   "target": null
                 },
                 {
-                  "line": 1828,
+                  "line": 1831,
                   "name": "RealFFmpegRunner",
                   "target": {
                     "file": "audiobooker/renderer/ffmpeg_runner.py"
                   }
                 },
                 {
-                  "line": 1831,
+                  "line": 1834,
                   "name": "run",
                   "target": null
                 },
                 {
-                  "line": 1718,
+                  "line": 1721,
                   "name": "rfind",
                   "target": null,
                   "via": "_parse_loudnorm_json"
                 },
                 {
-                  "line": 1857,
+                  "line": 1860,
                   "name": "run",
                   "target": null
                 }
@@ -10166,7 +10175,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 91,
+      "testedBy": 92,
       "unresolvedNamed": [
         {
           "path": "audiobooker/cli.py",
@@ -10246,6 +10255,188 @@
       "origin": "authored",
       "role": "code",
       "testedBy": 0,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "exports": [
+            "TestOneInput",
+            "main"
+          ],
+          "failurePaths": [
+            {
+              "kind": "except",
+              "line": 18
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "raise",
+              "line": 82
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 100
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 123
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 138
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 148
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 152
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 163
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 169
+            }
+          ],
+          "hash": "1a20783f1a86f79a78f102f767466d1b29b70284efbaa79fbd326048f62e6009",
+          "importOrder": [
+            "audiobooker/__init__.py",
+            "audiobooker/formats.py",
+            "audiobooker/cli.py",
+            "audiobooker/config_file.py",
+            "audiobooker/errors.py",
+            "audiobooker/models.py"
+          ],
+          "importsFiles": [
+            "audiobooker/__init__.py",
+            "audiobooker/cli.py",
+            "audiobooker/config_file.py",
+            "audiobooker/errors.py",
+            "audiobooker/formats.py",
+            "audiobooker/models.py"
+          ],
+          "path": "fuzz/fuzz_config_and_cli.py"
+        },
+        {
+          "exports": [
+            "TestOneInput",
+            "main"
+          ],
+          "failurePaths": [
+            {
+              "kind": "except",
+              "line": 17
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "raise",
+              "line": 100
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 130
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 147
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 166
+            }
+          ],
+          "hash": "0b2f3153615a79c867898392a59a2fa1ef63ad637f5d7d814f2147635548b24c",
+          "importsFiles": [
+            "audiobooker/casting/dialogue.py",
+            "audiobooker/language/profile.py",
+            "audiobooker/models.py",
+            "audiobooker/project.py",
+            "audiobooker/renderer/output.py",
+            "audiobooker/review.py",
+            "audiobooker/shell_quote.py"
+          ],
+          "path": "fuzz/fuzz_dialogue_and_review.py"
+        },
+        {
+          "exports": [
+            "TestOneInput",
+            "main"
+          ],
+          "failurePaths": [
+            {
+              "kind": "except",
+              "line": 17
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "raise",
+              "line": 87
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 105
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "raise",
+              "line": 108
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 155
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 161
+            }
+          ],
+          "hash": "d10bc8d5edcd4e08a8eb31187cc6685bc98e3cef823eba0c0042a17f1f46c97d",
+          "importsFiles": [
+            "audiobooker/language/profile.py",
+            "audiobooker/nlp/normalizer.py",
+            "audiobooker/parser/epub.py",
+            "audiobooker/parser/text.py",
+            "audiobooker/parser/text_cleaners.py",
+            "audiobooker/parser/zip_guard.py"
+          ],
+          "path": "fuzz/fuzz_parsers.py"
+        }
+      ],
+      "globs": [
+        "fuzz/**"
+      ],
+      "importConfidence": "full",
+      "name": "fuzz",
+      "origin": "authored",
+      "role": "test",
+      "testRunners": [
+        "pytest"
+      ],
+      "testedBy": 1,
       "unresolvedSites": 0
     },
     {
@@ -10378,7 +10569,7 @@
           "path": "CONTRIBUTING.md"
         },
         {
-          "hash": "aeb57ad383acb1c90705b28dbb91556ba075e1f779d27b9c20eaf241e2a79662",
+          "hash": "571d7401d27698c43aa69c98db2df97ac8b0982235ac031e5ddc7cdec536215e",
           "path": "Dockerfile"
         },
         {
@@ -10410,7 +10601,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "781ce628356787bbcf6501bbf846596a6f7a33d8832c6cc46b83d19ae0b3d0e8",
+          "hash": "015cd218f50ac3c064f0e78b1d947bc5601c363cc47d426b77d1a5a2b114cb54",
           "path": "README.md"
         },
         {
@@ -10426,7 +10617,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "c55f430db4934cf3c4c7361dc1d59dae922918c3d4251c33ffd0d72034476f7d",
+          "hash": "26b18bf56c57432453799e98548cbf2e4c87458ce327890658f4ec79c611317f",
           "path": "SECURITY.md"
         },
         {
@@ -10442,8 +10633,12 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "2766b1e1fa3c01e985f1298ad427142431b9925cbee2e9f22e9bdbd48ad48c4e",
+          "hash": "93697de2f4803d89ec0d8273f7bebafc574e319bbdddc2dc9bf525ffa8e829be",
           "path": "pyproject.toml"
+        },
+        {
+          "hash": "0ccb398fe45a7c5dc968f4b62653230051750fa90eb92705c4f2fcab0f3420ba",
+          "path": "uv.lock"
         }
       ],
       "globs": [
@@ -11446,6 +11641,33 @@
           "testFramework": "pytest"
         },
         {
+          "exports": [
+            "test_deterministic_mutation_sweep_config_and_cli",
+            "test_deterministic_mutation_sweep_dialogue_and_review",
+            "test_deterministic_mutation_sweep_parsers",
+            "test_fuzz_config_and_cli_adversarial_corpus",
+            "test_fuzz_dialogue_and_review_adversarial_corpus",
+            "test_fuzz_parsers_adversarial_corpus",
+            "test_nan_and_infinity_duration_safety"
+          ],
+          "hash": "dd9b794e82cca7b9adabf8c53e1235c9462eec07cb61f44f330e8d56859a8802",
+          "importOrder": [
+            "fuzz/fuzz_config_and_cli.py",
+            "fuzz/fuzz_dialogue_and_review.py",
+            "fuzz/fuzz_parsers.py",
+            "audiobooker/renderer/output.py"
+          ],
+          "importsFiles": [
+            "audiobooker/renderer/output.py",
+            "fuzz/fuzz_config_and_cli.py",
+            "fuzz/fuzz_dialogue_and_review.py",
+            "fuzz/fuzz_parsers.py"
+          ],
+          "path": "tests/test_fuzz_corpus.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
           "hash": "73e630ca3ba2488750d45a04b9d01d458682cefc00b54c43238e19efd961749d",
           "importOrder": [
             "audiobooker/nlp/normalizer.py",
@@ -12273,7 +12495,7 @@
           "testFramework": "pytest"
         },
         {
-          "hash": "649e3b125512d593668d95d80bccf67d31266e00cb5a89e05ce57411aab094fd",
+          "hash": "d2a68d5a528db3de8002b423db72e04be33617022862240749739f4c78a06aef",
           "importOrder": [
             "audiobooker/models.py",
             "audiobooker/project.py",
@@ -12653,7 +12875,7 @@
             "fail",
             "main"
           ],
-          "hash": "85d6aa50c381f730725c44db22278e6f8f4403f3c31cd50bb683839d13ed320e",
+          "hash": "1cf2ac7c29baa9f8a6dd75e62b0be239259aec34edce91717a387dfb9eaa7532",
           "path": "tools/check_ci_policy.py",
           "sequences": [
             {
@@ -12740,10 +12962,10 @@
             {
               "calls": [
                 {
-                  "line": 37,
+                  "line": 65,
                   "name": "splitlines",
                   "target": null,
-                  "via": "_run_block_bodies"
+                  "via": "_ci_job_body"
                 }
               ],
               "exported": true,
@@ -12881,7 +13103,7 @@
   ],
   "doors": [
     {
-      "checksCount": 2,
+      "checksCount": 3,
       "commands": [
         {
           "dir": "",
@@ -12895,10 +13117,9 @@
           "dir": "",
           "job": "ci",
           "programs": [
-            "pip",
-            "python"
+            "uv"
           ],
-          "step": "Install dependencies"
+          "step": "Install locked dependencies"
         },
         {
           "dir": "",
@@ -12912,7 +13133,7 @@
           "dir": "",
           "job": "ci",
           "programs": [
-            "ruff"
+            "uv"
           ],
           "step": "Ruff check"
         },
@@ -12920,7 +13141,7 @@
           "dir": "",
           "job": "ci",
           "programs": [
-            "python"
+            "uv"
           ],
           "step": "Import gate"
         },
@@ -12928,7 +13149,7 @@
           "dir": "",
           "job": "ci",
           "programs": [
-            "pytest"
+            "uv"
           ],
           "step": "Run tests with coverage"
         },
@@ -12936,7 +13157,7 @@
           "dir": "",
           "job": "ci",
           "programs": [
-            "audiobooker"
+            "uv"
           ],
           "step": "Test CLI"
         },
@@ -12944,16 +13165,15 @@
           "dir": "",
           "job": "typecheck",
           "programs": [
-            "pip",
-            "python"
+            "uv"
           ],
-          "step": "Install dependencies"
+          "step": "Install locked dependencies + pyright"
         },
         {
           "dir": "",
           "job": "typecheck",
           "programs": [
-            "python"
+            "uv"
           ],
           "step": "CI policy assertions"
         },
@@ -12961,7 +13181,7 @@
           "dir": "",
           "job": "typecheck",
           "programs": [
-            "python"
+            "uv"
           ],
           "step": "Pyright type-check"
         },
@@ -12969,17 +13189,17 @@
           "dir": "",
           "job": "dep-audit",
           "programs": [
-            "pip"
+            "uv"
           ],
-          "step": "2"
+          "step": "Install locked runtime extras for audit"
         },
         {
           "dir": "",
           "job": "dep-audit",
           "programs": [
-            "pip-audit"
+            "timeout"
           ],
-          "step": "3"
+          "step": "Run pip-audit (bounded timeout)"
         }
       ],
       "elsewhere": [],
@@ -13001,25 +13221,6 @@
             }
           ],
           "setup": [
-            {
-              "ranges": [
-                {
-                  "from": "3.10",
-                  "range": ">=3.10.0 <3.11.0-0"
-                },
-                {
-                  "from": "3.11",
-                  "range": ">=3.11.0 <3.12.0-0"
-                },
-                {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
-                }
-              ],
-              "step": "Set up Python ${{ matrix.python-version }}",
-              "uses": "actions/setup-python",
-              "version": "${{ matrix.python-version }}"
-            },
             {
               "ranges": [
                 {
@@ -13063,19 +13264,6 @@
                 "os": "linux"
               }
             }
-          ],
-          "setup": [
-            {
-              "ranges": [
-                {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
-                }
-              ],
-              "step": "Set up Python",
-              "uses": "actions/setup-python",
-              "version": "3.12"
-            }
           ]
         },
         {
@@ -13092,35 +13280,13 @@
                 "os": "linux"
               }
             }
-          ],
-          "setup": [
-            {
-              "ranges": [
-                {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
-                }
-              ],
-              "step": "1",
-              "uses": "actions/setup-python",
-              "version": "3.12"
-            }
           ]
         }
       ],
       "landings": [
         "tools/pyright_baseline.txt"
       ],
-      "mentions": [
-        {
-          "job": "typecheck",
-          "path": "Dockerfile"
-        },
-        {
-          "job": "typecheck",
-          "path": "pyproject.toml"
-        }
-      ],
+      "mentions": [],
       "name": "CI",
       "permissions": [
         "contents:read",
@@ -13134,9 +13300,14 @@
           "files": 46
         },
         {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 3
+        },
+        {
           "boundary": "tests",
           "depth": 0,
-          "files": 96
+          "files": 97
         },
         {
           "boundary": "tools",
@@ -13184,11 +13355,6 @@
         {
           "job": "ci",
           "path": "audiobooker/casting/voice_suggester.py",
-          "runKind": "executes"
-        },
-        {
-          "job": "ci",
-          "path": "audiobooker/cli.py",
           "runKind": "executes"
         },
         {
@@ -13259,6 +13425,12 @@
         {
           "directory": true,
           "job": "ci",
+          "path": "fuzz/",
+          "runKind": "checks"
+        },
+        {
+          "directory": true,
+          "job": "ci",
           "path": "tests/",
           "runKind": "executes"
         },
@@ -13296,7 +13468,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 96,
+          "files": 97,
           "job": "ci",
           "junit": true,
           "runner": "pytest",
@@ -13304,9 +13476,6 @@
         },
         {
           "job": "ci",
-          "ran": [
-            "audiobooker/cli.py"
-          ],
           "runner": null,
           "step": "Test CLI"
         }
@@ -13328,26 +13497,57 @@
             "atlas/**",
             "audiobooker/**",
             "codecov.yml",
+            "fuzz/**",
             "pyproject.toml",
-            "tests/**"
+            "tests/**",
+            "uv.lock"
           ]
         },
         {
           "event": "workflow_dispatch"
         }
       ],
+      "unresolvedChecks": [
+        {
+          "job": "ci",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.10",
+          "rule": "D1-python",
+          "step": "Install locked dependencies",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        },
+        {
+          "job": "dep-audit",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.10",
+          "rule": "D1-python",
+          "step": "Install locked runtime extras for audit",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        },
+        {
+          "job": "typecheck",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.10",
+          "rule": "D1-python",
+          "step": "Install locked dependencies + pyright",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        }
+      ],
       "uses": [
         "actions/checkout",
         "actions/download-artifact",
         "actions/setup-node",
-        "actions/setup-python",
         "actions/upload-artifact",
+        "astral-sh/setup-uv",
         "codecov/codecov-action"
       ],
       "usesWorkflowToken": false
     },
     {
-      "checksCount": 4,
+      "checksCount": 5,
       "commands": [
         {
           "dir": "",
@@ -13411,7 +13611,7 @@
         {
           "boundary": "root",
           "depth": 0,
-          "files": 3
+          "files": 4
         },
         {
           "boundary": "tools",
@@ -13463,9 +13663,16 @@
           "when": {
             "event": "release"
           }
+        },
+        {
+          "job": "build-and-push",
+          "packed": true,
+          "path": "uv.lock",
+          "runKind": "checks",
+          "via": "docker build Dockerfile"
         }
       ],
-      "runsCount": 6,
+      "runsCount": 7,
       "secrets": [
         "GITHUB_TOKEN"
       ],
@@ -13688,7 +13895,7 @@
           "programs": [
             "echo",
             "node",
-            "python3"
+            "uv"
           ],
           "step": "Verify tag matches pyproject.toml and npm/package.json"
         },
@@ -13698,28 +13905,56 @@
           "programs": [
             "echo",
             "ls",
-            "python",
-            "sha256sum"
+            "sha256sum",
+            "uv"
           ],
-          "step": "Build sdist and wheel (pinned frontend) and twine check"
+          "step": "Build sdist and wheel (locked build frontend) and twine check"
         },
         {
           "dir": "",
           "job": "windows-smoke",
           "programs": [
-            "pip",
-            "python"
+            "uv"
           ],
-          "step": "Install base package (no [render])"
+          "step": "Install locked base package (no [render])"
         },
         {
           "dir": "",
           "job": "windows-smoke",
           "programs": [
-            "audiobooker",
-            "python"
+            "uv"
           ],
           "step": "CLI + console smoke under cp1252"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "cat",
+            "popd",
+            "pushd",
+            "sha256sum"
+          ],
+          "step": "Generate SHA-256 checksums"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "cosign",
+            "ls"
+          ],
+          "step": "Sign release artifacts (.sigstore.json)"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "1",
+            "echo",
+            "gh"
+          ],
+          "step": "Stage signed assets onto draft GitHub Release"
         },
         {
           "dir": "",
@@ -13737,12 +13972,10 @@
           "job": "publish-npm",
           "programs": [
             "echo",
-            "mkdir",
-            "npm",
-            "popd",
-            "pushd"
+            "node",
+            "npm"
           ],
-          "step": "Install pinned npm in a sandbox for OIDC trusted publishing"
+          "step": "Verify bundled npm supports OIDC trusted publishing"
         },
         {
           "dir": "",
@@ -13768,6 +14001,14 @@
             "npm"
           ],
           "step": "Publish launcher to npm (OIDC trusted publisher)"
+        },
+        {
+          "dir": "",
+          "job": "publish-release",
+          "programs": [
+            "gh"
+          ],
+          "step": "Publish immutable GitHub Release"
         }
       ],
       "elsewhere": [],
@@ -13778,17 +14019,23 @@
             "preflight",
             "publish",
             "publish-npm",
+            "publish-release",
+            "stage-draft",
             "windows-smoke"
           ],
           "pushes": false,
           "sends": [
             "publishesTo:npm",
             "publishesTo:pypi",
-            "packages:{\"dir\":\"npm\",\"name\":\"@mcptoolshop/audiobooker\",\"registry\":\"npm\"}"
+            "packages:{\"dir\":\"npm\",\"name\":\"@mcptoolshop/audiobooker\",\"registry\":\"npm\"}",
+            "assets:file:release-assets/*",
+            "assets:files",
+            "releases"
           ],
           "stages": [],
           "when": {
-            "event": "release"
+            "event": "push",
+            "tags": true
           }
         }
       ],
@@ -13828,13 +14075,13 @@
             {
               "ranges": [
                 {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
                 }
               ],
-              "step": "Set up Python",
-              "uses": "actions/setup-python",
-              "version": "3.12"
+              "step": "Set up Node",
+              "uses": "actions/setup-node",
+              "version": "22"
             }
           ]
         },
@@ -13851,18 +14098,21 @@
                 "os": "win32"
               }
             }
-          ],
-          "setup": [
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "stage-draft",
+          "runsOn": [
             {
-              "ranges": [
-                {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
-                }
+              "labels": [
+                "ubuntu-latest"
               ],
-              "step": "Set up Python",
-              "uses": "actions/setup-python",
-              "version": "3.12"
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
             }
           ]
         },
@@ -13904,13 +14154,29 @@
             {
               "ranges": [
                 {
-                  "from": "22",
-                  "range": ">=22.0.0 <23.0.0-0"
+                  "from": "26.14.0",
+                  "range": "26.14.0"
                 }
               ],
-              "step": "Set up Node",
+              "step": "Set up Node (bundled npm >= 11.5 for OIDC)",
               "uses": "actions/setup-node",
-              "version": "22"
+              "version": "26.14.0"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "publish-release",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
             }
           ]
         }
@@ -13936,7 +14202,9 @@
       ],
       "name": "Release",
       "permissions": [
+        "attestations:write",
         "contents:read",
+        "contents:write",
         "id-token:write"
       ],
       "pushes": false,
@@ -13944,7 +14212,7 @@
         {
           "boundary": "audiobooker",
           "depth": 0,
-          "files": 38
+          "files": 1
         },
         {
           "boundary": "tools",
@@ -13956,18 +14224,11 @@
       "runs": [
         {
           "job": "windows-smoke",
-          "path": "audiobooker/cli.py",
-          "runKind": "executes",
-          "when": {
-            "event": "release"
-          }
-        },
-        {
-          "job": "windows-smoke",
           "path": "audiobooker/renderer/progress.py",
           "runKind": "executes",
           "when": {
-            "event": "release"
+            "event": "push",
+            "tags": true
           }
         },
         {
@@ -13975,11 +14236,109 @@
           "path": "tools/read_project_version.py",
           "runKind": "executes",
           "when": {
-            "event": "release"
+            "event": "push",
+            "tags": true
           }
         }
       ],
-      "runsCount": 3,
+      "runsCount": 2,
+      "secrets": [
+        "GITHUB_TOKEN"
+      ],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "push",
+          "tags": [
+            "v*"
+          ]
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "unresolvedChecks": [
+        {
+          "job": "preflight",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.10",
+          "rule": "D1-python",
+          "step": "Build sdist and wheel (locked build frontend) and twine check",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        },
+        {
+          "job": "windows-smoke",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.10",
+          "rule": "D1-python",
+          "step": "Install locked base package (no [render])",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        }
+      ],
+      "untrackedLandings": [
+        "npm/CHANGELOG.md"
+      ],
+      "uses": [
+        "actions/attest-build-provenance",
+        "actions/checkout",
+        "actions/download-artifact",
+        "actions/setup-node",
+        "actions/upload-artifact",
+        "astral-sh/setup-uv",
+        "pypa/gh-action-pypi-publish",
+        "sigstore/cosign-installer"
+      ],
+      "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -13994,25 +14353,21 @@
       "stages": [],
       "triggers": [
         {
-          "event": "release",
-          "types": [
-            "published"
-          ]
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "13 14 * * 2",
+          "event": "schedule"
         },
         {
           "event": "workflow_dispatch"
         }
       ],
-      "untrackedLandings": [
-        "npm/CHANGELOG.md"
-      ],
       "uses": [
         "actions/checkout",
-        "actions/download-artifact",
-        "actions/setup-node",
-        "actions/setup-python",
         "actions/upload-artifact",
-        "pypa/gh-action-pypi-publish"
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
       ],
       "usesWorkflowToken": false
     },
@@ -14196,10 +14551,21 @@
       "to": "audiobooker"
     },
     {
+      "from": "fuzz",
+      "kind": "file",
+      "to": "audiobooker"
+    },
+    {
       "from": "tests",
       "fromTests": true,
       "kind": "file",
       "to": "audiobooker"
+    },
+    {
+      "from": "tests",
+      "fromTests": true,
+      "kind": "file",
+      "to": "fuzz"
     },
     {
       "from": "tools",
@@ -14209,8 +14575,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "756bed4c50c2ca4fbfc504c1e1dd7a91a3e2d4e3",
-    "tracked": 208
+    "commit": "bb929c6a4cf179445629fd3a2e5206ecb120e192",
+    "tracked": 214
   },
   "landings": [
     {
@@ -14276,16 +14642,6 @@
         }
       ],
       "target": "CHANGELOG.md",
-      "writers": []
-    },
-    {
-      "readers": [
-        {
-          "by": ".github/workflows/ci.yml",
-          "confidence": "config"
-        }
-      ],
-      "target": "Dockerfile",
       "writers": []
     },
     {
@@ -14368,10 +14724,6 @@
     },
     {
       "readers": [
-        {
-          "by": ".github/workflows/ci.yml",
-          "confidence": "config"
-        },
         {
           "by": ".github/workflows/release.yml",
           "confidence": "config"
@@ -14552,6 +14904,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 96,
+  "testFiles": 97,
   "unassigned": []
 }

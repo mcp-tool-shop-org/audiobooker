@@ -21,7 +21,9 @@ does have some, and they are listed in the CHANGELOG.
 
 ## Reporting a Vulnerability
 
-**Email:** 64996768+mcp-tool-shop@users.noreply.github.com
+Please report security vulnerabilities privately via [GitHub Security Advisories](https://github.com/mcp-tool-shop-org/audiobooker/security/advisories/new) (preferred) or by email at **64996768+mcp-tool-shop@users.noreply.github.com**.
+
+Please do not open public GitHub issues for undisclosed security vulnerabilities.
 
 Please include:
 - Description of the vulnerability
@@ -31,7 +33,7 @@ Please include:
 **Response timeline:**
 - Acknowledgment: within 48 hours
 - Assessment: within 7 days
-- Fix (if confirmed): within 30 days
+- Coordinated disclosure / fix window: within 90 days (target fix within 30 days when confirmed)
 
 ## Scope
 

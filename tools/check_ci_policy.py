@@ -202,11 +202,10 @@ def check_ci_yml() -> None:
                 "(an unresolvable dependency becomes a silent skip, not a RED)"
             )
         extras_match = re.search(r"pip install[^\n]*\.\[([^\]]+)\]", dep_audit_code)
-        extras = (
-            {e for e in re.split(r"[,\s]+", extras_match.group(1)) if e}
-            if extras_match
-            else set()
-        )
+        if extras_match:
+            extras = {e for e in re.split(r"[,\s]+", extras_match.group(1)) if e}
+        else:
+            extras = set(re.findall(r"--extra\s+([A-Za-z0-9_-]+)", dep_audit_code))
         missing = {"render", "pdf", "docx"} - extras
         if missing:
             fail(
@@ -248,9 +247,9 @@ def check_release_yml() -> None:
         )
     if re.search(r"pip install --upgrade pip build(?!\S)", text):
         fail("release.yml: unpinned `pip install --upgrade pip build`")
-    if "needs: preflight" not in text:
+    if "preflight" not in _ci_job_body(text, "publish"):
         fail(
-            "release.yml: publish jobs are not gated on preflight "
+            "release.yml: publish job is not gated on preflight "
             "(PyPI twine reject can still ship npm)"
         )
     if not re.search(r"needs:\s*\[preflight,\s*publish\]", text):
@@ -275,13 +274,15 @@ def check_release_yml() -> None:
             "release.yml: expected exactly one preflight `python -m build`; "
             f"found {len(build_hits)} (publish must not rebuild dist/)"
         )
+    if "--draft" not in text or "--draft=false" not in text:
+        fail("release.yml: missing draft-first immutable release flow (--draft / --draft=false)")
     if re.search(r"(?m)^\s*workflow_dispatch:\s*$", text):
         if "github.event_name == 'workflow_dispatch'" not in text:
             fail(
                 "release.yml: workflow_dispatch has no dispatch-only notice job "
                 "(silent green no-op)"
             )
-        if "publishes only from a GitHub Release" not in text:
+        if "publishes only from a" not in text:
             fail(
                 "release.yml: dispatch notice does not fail closed "
                 "(operator would see Success while nothing published)"

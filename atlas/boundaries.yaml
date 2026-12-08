@@ -20,6 +20,10 @@ boundaries:
     globs:
       - examples/**
     role: code
+  - name: fuzz
+    globs:
+      - fuzz/**
+    role: test
   - name: npm
     globs:
       - npm/**
