@@ -17,7 +17,7 @@
           "path": ".github/release.yml"
         },
         {
-          "hash": "e21b3c9437a9472c17886d7c3bec842b287ba6cb465d78d89ffdf17272d027a9",
+          "hash": "bd948add77e5d1fe82bbe3e18904641aebc25c92bbe6e857d93dc2833dcc9660",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -10633,11 +10633,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "93697de2f4803d89ec0d8273f7bebafc574e319bbdddc2dc9bf525ffa8e829be",
+          "hash": "d8c375e626507329462193733ac6c68502afa4c9300120580243e99309fe4049",
           "path": "pyproject.toml"
         },
         {
-          "hash": "0ccb398fe45a7c5dc968f4b62653230051750fa90eb92705c4f2fcab0f3420ba",
+          "hash": "1a1cf4aab2e111516ddbd13e4c1bcbc7c2c9ef12554bf971df53d6451f4a07e0",
           "path": "uv.lock"
         }
       ],
@@ -13117,6 +13117,7 @@
           "dir": "",
           "job": "ci",
           "programs": [
+            "printf",
             "uv"
           ],
           "step": "Install locked dependencies"
@@ -13286,7 +13287,12 @@
       "landings": [
         "tools/pyright_baseline.txt"
       ],
-      "mentions": [],
+      "mentions": [
+        {
+          "job": "ci",
+          "path": "pyproject.toml"
+        }
+      ],
       "name": "CI",
       "permissions": [
         "contents:read",
@@ -14575,7 +14581,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "bb929c6a4cf179445629fd3a2e5206ecb120e192",
+    "commit": "70af325aafb827f3c3c8ca5b6a8079c99d892aa2",
     "tracked": 214
   },
   "landings": [
@@ -14724,6 +14730,10 @@
     },
     {
       "readers": [
+        {
+          "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        },
         {
           "by": ".github/workflows/release.yml",
           "confidence": "config"
