@@ -7,6 +7,7 @@ with chapter markers and metadata using FFmpeg.
 
 import json
 import logging
+import math
 import re
 import subprocess
 import tempfile
@@ -205,9 +206,11 @@ def generate_chapter_metadata(
     pause_ms = chapter_pause_ms
 
     for i, (audio_path, title, duration) in enumerate(chapters):
-        # Get actual duration if not provided
-        if duration <= 0:
+        # Get actual duration if not provided (and guard against non-finite floats)
+        if not isinstance(duration, (int, float)) or isinstance(duration, bool) or not math.isfinite(duration) or duration <= 0:
             duration = get_audio_duration(audio_path)
+            if not math.isfinite(duration) or duration < 0:
+                duration = 0.0
 
         duration_ms = int(duration * 1000)
 
@@ -2042,7 +2045,13 @@ def export_chapter_metadata(
 
 def _itunes_duration(seconds: float) -> str:
     """Format a duration in seconds as HH:MM:SS for <itunes:duration>."""
-    total = int(round(max(0.0, float(seconds or 0.0))))
+    try:
+        val = float(seconds or 0.0)
+    except (TypeError, ValueError):
+        val = 0.0
+    if not math.isfinite(val) or val < 0.0:
+        val = 0.0
+    total = int(round(val))
     hours, rem = divmod(total, 3600)
     minutes, secs = divmod(rem, 60)
     return f"{hours:02d}:{minutes:02d}:{secs:02d}"

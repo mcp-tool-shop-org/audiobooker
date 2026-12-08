@@ -42,10 +42,11 @@ def _decode_item_content(content: bytes, name: str) -> str:
     """
     if content.startswith((b"\xff\xfe", b"\xfe\xff")):
         # "utf-16" consumes the BOM and infers LE/BE from it.
-        return content.decode("utf-16")
-    if content.startswith(b"\xef\xbb\xbf"):
-        return content.decode("utf-8-sig")
-    text = content.decode("utf-8", errors="replace")
+        text = content.decode("utf-16", errors="replace")
+    elif content.startswith(b"\xef\xbb\xbf"):
+        text = content.decode("utf-8-sig", errors="replace")
+    else:
+        text = content.decode("utf-8", errors="replace")
     if "�" in text:
         logger.warning(
             "Replacement characters introduced while decoding %r as UTF-8 — "

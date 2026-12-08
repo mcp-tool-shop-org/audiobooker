@@ -44,6 +44,7 @@
         "importsAndCoChanges": [],
         "importsOnly": [
           "examples",
+          "fuzz",
           "tests",
           "tools"
         ]
@@ -85,6 +86,24 @@
       "confidence": "low",
       "highWater": null,
       "name": "examples",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": [
+          "tests"
+        ]
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "fuzz",
       "qualifyingSourceCommits": 0,
       "rebaseline": null
     },
@@ -149,7 +168,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 52,
+      "qualifyingSourceCommits": 53,
       "rebaseline": null
     },
     {
@@ -178,8 +197,8 @@
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 32,
-        "lines": 727,
+        "commits": 33,
+        "lines": 736,
         "path": ".github/workflows/ci.yml"
       },
       {
@@ -203,6 +222,11 @@
         "path": ".github/workflows/release.yml"
       },
       {
+        "commits": 1,
+        "lines": 57,
+        "path": ".github/workflows/scorecard.yml"
+      },
+      {
         "commits": 5,
         "lines": 17,
         "path": ".gitignore"
@@ -213,8 +237,8 @@
         "path": ".pre-commit-config.yaml"
       },
       {
-        "commits": 12,
-        "lines": 786,
+        "commits": 13,
+        "lines": 830,
         "path": "CHANGELOG.md"
       },
       {
@@ -278,8 +302,8 @@
         "path": "SCORECARD.md"
       },
       {
-        "commits": 6,
-        "lines": 94,
+        "commits": 7,
+        "lines": 101,
         "path": "SECURITY.md"
       },
       {
@@ -313,8 +337,8 @@
         "path": "assets/audiobooker-logo.png"
       },
       {
-        "commits": 6,
-        "lines": 331,
+        "commits": 7,
+        "lines": 350,
         "path": "atlas/README.md"
       },
       {
@@ -323,18 +347,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 6,
-        "lines": 1505,
+        "commits": 7,
+        "lines": 1595,
         "path": "atlas/page.json"
       },
       {
-        "commits": 6,
-        "lines": 3275,
+        "commits": 7,
+        "lines": 3435,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 6,
-        "lines": 22208,
+        "commits": 7,
+        "lines": 22530,
         "path": "atlas/structure.json"
       },
       {
@@ -623,13 +647,13 @@
         "path": "npm/bin/audiobooker.js"
       },
       {
-        "commits": 11,
-        "lines": 93,
+        "commits": 12,
+        "lines": 95,
         "path": "npm/package.json"
       },
       {
-        "commits": 14,
-        "lines": 348,
+        "commits": 15,
+        "lines": 350,
         "path": "pyproject.toml"
       },
       {
@@ -953,6 +977,71 @@
         "path": "tests/test_review_preserves_provenance.py"
       },
       {
+        "commits": 1,
+        "lines": 781,
+        "path": "tests/test_s6_casting.py"
+      },
+      {
+        "commits": 1,
+        "lines": 916,
+        "path": "tests/test_s6_cli_extra.py"
+      },
+      {
+        "commits": 1,
+        "lines": 870,
+        "path": "tests/test_s6_cli_final.py"
+      },
+      {
+        "commits": 1,
+        "lines": 709,
+        "path": "tests/test_s6_cli_more.py"
+      },
+      {
+        "commits": 1,
+        "lines": 487,
+        "path": "tests/test_s6_cli_render.py"
+      },
+      {
+        "commits": 1,
+        "lines": 573,
+        "path": "tests/test_s6_cli_setup.py"
+      },
+      {
+        "commits": 1,
+        "lines": 1229,
+        "path": "tests/test_s6_deep.py"
+      },
+      {
+        "commits": 1,
+        "lines": 982,
+        "path": "tests/test_s6_nlp.py"
+      },
+      {
+        "commits": 1,
+        "lines": 1217,
+        "path": "tests/test_s6_parser.py"
+      },
+      {
+        "commits": 1,
+        "lines": 989,
+        "path": "tests/test_s6_project.py"
+      },
+      {
+        "commits": 1,
+        "lines": 1095,
+        "path": "tests/test_s6_renderer.py"
+      },
+      {
+        "commits": 1,
+        "lines": 1140,
+        "path": "tests/test_s6_topup.py"
+      },
+      {
+        "commits": 1,
+        "lines": 705,
+        "path": "tests/test_s6_topup2.py"
+      },
+      {
         "commits": 4,
         "lines": 692,
         "path": "tests/test_selective_render_keeps_other_chapters.py"
@@ -1043,9 +1132,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-06T10:10:58.376Z",
+  "generatedAt": "2026-12-08T20:48:52.616Z",
   "generatedFrom": {
-    "commit": "756bed4c50c2ca4fbfc504c1e1dd7a91a3e2d4e3"
+    "commit": "bb929c6a4cf179445629fd3a2e5206ecb120e192"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -1255,43 +1344,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
@@ -1368,16 +1457,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-06T04:23:44-05:00",
-    "inScopeFiles": 213,
+    "headDate": "2026-12-07T09:44:40-05:00",
+    "inScopeFiles": 219,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 111,
+    "qualifyingCommits": 113,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-09T09:23:44.000Z",
+    "since": "2026-06-10T14:44:40.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
