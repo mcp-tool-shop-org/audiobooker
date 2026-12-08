@@ -13,6 +13,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
   <a href="https://mcp-tool-shop-org.github.io/audiobooker/"><img src="https://img.shields.io/badge/Landing_Page-live-blue" alt="Landing Page"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/audiobooker"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/audiobooker/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/en/projects/17833"><img src="https://www.bestpractices.dev/projects/17833/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
 <p align="center">
