@@ -10500,7 +10500,7 @@
           "sequences": []
         },
         {
-          "hash": "9cdb5d2f6a62a34cc97560babd77d356cdcbedeaeeacadf9e16f14003446931e",
+          "hash": "0c80d8666e7424410097c69b5cca43c8ca1929920f7084e25f8022482909c53d",
           "path": "npm/package.json"
         }
       ],
@@ -10557,7 +10557,7 @@
           "path": ".pre-commit-config.yaml"
         },
         {
-          "hash": "dd3f5ba6a56181f5241db9b64da235e5a8587f39b8f78b21ea6c1eacc0d138d0",
+          "hash": "f9d88a608539001e6defc1d7f4249573082970bab1fe273b376621473e8f00e5",
           "path": "CHANGELOG.md"
         },
         {
@@ -10601,7 +10601,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "015cd218f50ac3c064f0e78b1d947bc5601c363cc47d426b77d1a5a2b114cb54",
+          "hash": "eeae28d99d8eb48cc3f3dd36aa92e1245ef2f813e9e30bbfb691f24dbbd3343e",
           "path": "README.md"
         },
         {
@@ -10633,11 +10633,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "d8c375e626507329462193733ac6c68502afa4c9300120580243e99309fe4049",
+          "hash": "a7c73d4b0f6357ddbec0b0c7a7dc66f3458951e6fdf8c1455ea9e6638532f03d",
           "path": "pyproject.toml"
         },
         {
-          "hash": "1a1cf4aab2e111516ddbd13e4c1bcbc7c2c9ef12554bf971df53d6451f4a07e0",
+          "hash": "ec18818990f0540f11723fbac59fc5f5ba85930c59dd737328c127798a66d222",
           "path": "uv.lock"
         }
       ],
@@ -14581,7 +14581,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "70af325aafb827f3c3c8ca5b6a8079c99d892aa2",
+    "commit": "6a9570df44aa379bfd35ac870b9c83062150fdb4",
     "tracked": 214
   },
   "landings": [
@@ -14834,7 +14834,7 @@
       "path": "npm/package.json",
       "role": "other",
       "roleFrom": "no workspace lists it and no install step Atlas reads runs in its directory",
-      "version": "3.1.0"
+      "version": "3.1.1"
     },
     {
       "name": "site",
@@ -14909,7 +14909,7 @@
       "name": "@mcptoolshop/audiobooker",
       "purl": "pkg:npm/%40mcptoolshop/audiobooker",
       "repository": "https://github.com/mcp-tool-shop-org/audiobooker",
-      "version": "3.1.0"
+      "version": "3.1.1"
     }
   ],
   "submodules": [],

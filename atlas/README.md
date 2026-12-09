@@ -1,15 +1,14 @@
 # audiobooker: how it works
 
-Mapped at 2026-12-08 from commit 70af325 by Atlas 1.28.0.
+Mapped at 2026-12-09 from commit 6a9570d by Atlas 1.28.0.
 
 ## What this is
 
 11 parts, mostly Python (151 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 8 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.
 
-## What changed since 2026-12-08 (bb929c6)
+## What changed since 2026-12-08 (70af325)
 
-- pyproject.toml is now also read by .github/workflows/ci.yml.
-- 3 files changed content, across 2 parts.
+Nothing structural changed since 2026-12-08; 5 files changed content.
 
 ## What comes in
 
