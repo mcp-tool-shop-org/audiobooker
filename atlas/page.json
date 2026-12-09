@@ -47,7 +47,7 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 3,
+      "changed": 5,
       "moved": 0,
       "parts": 2,
       "removed": 0,
@@ -55,24 +55,16 @@
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": "pyproject.toml is now also read by .github/workflows/ci.yml.",
-        "subjects": [
-          "pyproject.toml",
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "3 files changed content, across 2 parts.",
+        "sentence": "Nothing structural changed since 2026-12-08; 5 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "bb929c6a4cf179445629fd3a2e5206ecb120e192",
-      "generatedAt": "2026-12-08T20:48:52.616Z"
+      "commit": "70af325aafb827f3c3c8ca5b6a8079c99d892aa2",
+      "generatedAt": "2026-12-08T20:56:35.990Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
@@ -156,7 +148,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "70af325aafb827f3c3c8ca5b6a8079c99d892aa2",
+  "commit": "6a9570df44aa379bfd35ac870b9c83062150fdb4",
   "defaultBranch": "main",
   "derived": "11 parts, mostly Python (151 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 8 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.",
   "doors": [
@@ -496,7 +488,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-08T20:56:35.990Z",
+  "generatedAt": "2026-12-09T01:31:43.947Z",
   "limits": [
     "14 import sites name a declared dependency that shares its name with a local module (docx); they are read as the dependency, which is not in this repository.",
     "7 imports could not be resolved: `audiobooker/cli.py` imports a path built at run time, twice; `audiobooker/language/profile.py` imports a path built at run time; `tests/test_feat_f5_cli.py` imports a path built at run time; and 3 more.",

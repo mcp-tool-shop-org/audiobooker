@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.1] - 2026-12-08
+
+Patch release — OpenSSF Scorecard and Best Practices security hardening,
+supply-chain pinning, fuzzing coverage, and CI workflow fixes.
+
+### Security
+
+- **OpenSSF Scorecard & Best Practices hardening:** Added `scorecard.yml`,
+  updated `SECURITY.md` private disclosure guidance, enforced top-level
+  `permissions: {}` with job-scoped least-privilege permissions, SHA-pinned
+  GitHub Actions and digest-pinned container base images, and enabled a
+  draft-first immutable GitHub Release flow with SLSA build provenance and
+  Cosign artifact signing.
+- **Supply-chain pinning & OSV remediation:** Added `uv.lock` (scoped to
+  Python >=3.11) with updated `setuptools` to clear OSV advisories, and
+  configured Dependabot across `github-actions`, `uv`, `docker`, and `npm`.
+- **Fuzzing & parser/renderer hardening:** Added fuzz harnesses under `fuzz/`
+  with corpus regression tests (`tests/test_fuzz_corpus.py`), replacement-safe
+  BOM decoding in `audiobooker/parser/epub.py`, and non-finite float duration
+  guards in `audiobooker/renderer/output.py`.
+
+### Changed
+
+- **CI fixes:** Updated `.github/workflows/ci.yml` to run locked `uv sync`
+  for Python 3.11/3.12 while compiling compatible dependencies for Python 3.10,
+  and added the OpenSSF Best Practices passing badge to `README.md`.
+
 ## [3.1.0] - 2026-12-06
 
 Audit-remediation release — six sessions of hardening the supply chain, the
