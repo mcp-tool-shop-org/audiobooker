@@ -391,26 +391,58 @@ class TestMcpSevenToolsExecution:
             lambda: True,
         )
         # Stub voice engine when voice_soundboard is absent on 3.10/3.11 legs
+        render_args: dict[str, Any] = {
+            "project_path": str(proj_path),
+            "output_path": str(tmp_path / "voyage_ch1.wav"),
+            "chapters": "1",
+            "format": "wav",
+            "force": True,
+        }
         try:
+            if sys.modules.get("voice_soundboard", "UNSET") is None:
+                raise ImportError("voice_soundboard explicitly blocked")
             import voice_soundboard  # noqa: F401
         except ImportError:
-            from tests.conftest import FakeTTSEngine
+            import wave as _wave
+
+            from audiobooker.renderer.protocols import SynthesisResult
+
+            class _StubTTSEngine:
+                name = "stub"
+                available_voices = set(compiled["casting"].values()) | {
+                    "af_bella",
+                    "bm_george",
+                    "am_michael",
+                }
+
+                def synthesize(
+                    self,
+                    script: str,
+                    voices: dict[str, str],
+                    output_path: Path,
+                    progress_callback: Any = None,
+                ) -> SynthesisResult:
+                    out_p = Path(output_path)
+                    out_p.parent.mkdir(parents=True, exist_ok=True)
+                    with _wave.open(str(out_p), "wb") as wf:
+                        wf.setnchannels(1)
+                        wf.setsampwidth(2)
+                        wf.setframerate(24000)
+                        wf.writeframes(b"\x10\x00" * 2400)
+                    if progress_callback:
+                        progress_callback(1, 1)
+                    return SynthesisResult(audio_path=out_p, duration_seconds=0.1)
 
             monkeypatch.setattr(
                 "audiobooker.renderer.engine.get_default_engine",
-                lambda *_a, **_kw: FakeTTSEngine(),
+                lambda *_a, **_kw: _StubTTSEngine(),
             )
+            render_args["engine"] = "stub"
 
         out_wav = tmp_path / "voyage_ch1.wav"
         is_err, rendered = _call_tool(
             "audiobooker_render",
-            {
-                "project_path": str(proj_path),
-                "output_path": str(out_wav),
-                "chapters": "1",
-                "format": "wav",
-                "force": True,
-            },
+            render_args,
         )
         assert not is_err, f"Unexpected render error: {rendered}"
         assert rendered["dry_run"] is False
@@ -433,6 +465,10 @@ class TestMcpSevenToolsExecution:
         )
         assert not is_err
         assert suggested_proj["total_speakers"] >= 2
+
+    def test_workflow_without_voice_soundboard_installed(self, tmp_path, monkeypatch):
+        monkeypatch.setitem(sys.modules, "voice_soundboard", None)
+        self.test_inspect_suggest_compile_status_and_render_workflow(tmp_path, monkeypatch)
 
     def test_mcp_additional_branches_and_refusals(self, tmp_path, monkeypatch):
         # Folder source inspection + chapter_delimiter + default project_path derivation

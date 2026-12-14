@@ -13164,14 +13164,14 @@
           "exports": [
             "test_live_tool_compass_261_gateway_indexes_and_executes_audiobooker"
           ],
-          "hash": "cafd8ec522808d86e55313fa40bee6ffb545e2095349443b634e15896110d868",
+          "hash": "0bb26678380a613984e13fde88f200d5cc5bd35f7c1f8be6e68a5b659797383c",
           "importOrder": [
             "audiobooker/__init__.py",
             "audiobooker/cli.py",
             "audiobooker/compass.py",
             "audiobooker/mcp_server.py",
             "audiobooker/renderer/output.py",
-            "tests/conftest.py",
+            "audiobooker/renderer/protocols.py",
             "audiobooker/casting/voice_registry.py"
           ],
           "importsFiles": [
@@ -13181,7 +13181,7 @@
             "audiobooker/compass.py",
             "audiobooker/mcp_server.py",
             "audiobooker/renderer/output.py",
-            "tests/conftest.py"
+            "audiobooker/renderer/protocols.py"
           ],
           "path": "tests/test_mcp_and_compass.py",
           "pytestStyle": true,
@@ -15936,7 +15936,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "1e8a1f35268e24ba5547b420edb51058989d2f9d",
+    "commit": "a979c666cbd87198cb4869838399702d5af03798",
     "tracked": 218
   },
   "landings": [

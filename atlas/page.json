@@ -45,24 +45,24 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 4,
+      "added": 0,
       "assigned": 0,
-      "changed": 19,
+      "changed": 1,
       "moved": 0,
-      "parts": 7,
+      "parts": 1,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-09; 4 files added and 19 changed content.",
+        "sentence": "Nothing structural changed since 2026-12-14; 1 file changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "6a9570df44aa379bfd35ac870b9c83062150fdb4",
-      "generatedAt": "2026-12-09T01:31:43.947Z"
+      "commit": "1e8a1f35268e24ba5547b420edb51058989d2f9d",
+      "generatedAt": "2026-12-14T00:32:15.185Z"
     },
     "unchanged": true
   },
@@ -148,7 +148,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "1e8a1f35268e24ba5547b420edb51058989d2f9d",
+  "commit": "a979c666cbd87198cb4869838399702d5af03798",
   "defaultBranch": "main",
   "derived": "11 parts, mostly Python (155 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 8 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.",
   "doors": [
@@ -488,7 +488,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-14T00:32:15.185Z",
+  "generatedAt": "2026-12-14T00:38:18.954Z",
   "limits": [
     "14 import sites name a declared dependency that shares its name with a local module (docx); they are read as the dependency, which is not in this repository.",
     "8 imports could not be resolved: `audiobooker/cli.py` imports a path built at run time, twice; `audiobooker/language/profile.py` imports a path built at run time; `tests/test_feat_f5_cli.py` imports a path built at run time; and 4 more.",
