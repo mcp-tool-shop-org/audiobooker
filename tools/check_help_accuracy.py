@@ -35,8 +35,8 @@ FLAG = re.compile(r"(?<![\w-])(--[a-z][a-z0-9-]{1,30})")
 FOREIGN = {
     # docker
     "--rm", "--build-arg", "--env-file", "--user", "--mount", "--platform",
-    # pip / pipx / npm
-    "--version-file", "--no-cache", "--no-cache-dir", "--upgrade",
+    # pip / pipx / uvx / npm
+    "--version-file", "--no-cache", "--no-cache-dir", "--upgrade", "--from",
 }
 
 

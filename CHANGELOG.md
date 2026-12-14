@@ -5,6 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.0] - 2026-12-14
+
+Minor release — modernizes the `voice-soundboard >= 2.5.10` integration (closing
+GitHub issue `#1`) and adds a pure-stdlib MCP server (`audiobooker mcp`) plus
+`tool-compass >= 2.6.1` gateway configuration (`audiobooker compass`).
+
+### Added
+
+- **MCP stdio server (`audiobooker mcp`, `audiobooker/mcp_server.py`):**
+  Zero-extra-dependency JSON-RPC 2.0 MCP server exposing 7 non-interactive
+  tools with explicit 4-hint MCP tool annotations (`audiobooker_diagnose`,
+  `audiobooker_voices`, `audiobooker_inspect_book`,
+  `audiobooker_suggest_casting`, `audiobooker_compile_project`,
+  `audiobooker_project_status`, and `audiobooker_render`).
+- **Tool Compass integration (`audiobooker compass`, `audiobooker/compass.py`):**
+  Generates BOM-free UTF-8 `compass_config.json` files and MCP client snippets
+  (`--client claude|antigravity|cursor|vscode` x
+  `--runner npx|uvx|python|docker`) for `tool-compass >= 2.6.1` across four
+  studio presets (`creative-worlds`, `jam-studio`, `solo`, `full-studio`) and
+  four embedding providers (`ollama`, `npu`, `openai-compatible`, `hash`).
+- **Selectable soundboard backend & remote HTTP TTS mode:** `_VoiceSoundboardEngine`
+  now accepts `backend` (`AUDIOBOOKER_SOUNDBOARD_BACKEND`, supporting `kokoro`,
+  `piper`, `openai`, `coqui`, `mock`, and `auto`) and an optional
+  `VOICE_SOUNDBOARD_TTS_URL` HTTP synthesis endpoint (`VOICE_SOUNDBOARD_TTS_TOKEN`
+  enforced to HTTPS or loopback hosts).
+
+### Fixed
+
+- **`voice-soundboard >= 2.5.10` compatibility (closes `#1`):** Replaced the
+  removed `voice_soundboard.config` and `voice_soundboard.dialogue.engine`
+  imports with `voice_soundboard.compiler.voices.VOICES` and a `VoiceEngine` /
+  `Config` / `compile_request` synthesis adapter, unlocking all 54 Kokoro
+  voices across 8 locales (`en`, `ja`, `zh`, `es`, `fr`, `hi`, `it`, `pt`) in
+  `voices`, `diagnose`, `VoiceSuggester`, and `render`.
+- **Real CI boundary coverage:** Bumped `[render]` to
+  `voice-soundboard>=2.5.10,<3.0` and added `tests/test_real_voice_soundboard_boundary.py`
+  on the Python 3.12 CI leg against the live `voice-soundboard` package.
+
 ## [3.1.1] - 2026-12-08
 
 Patch release — OpenSSF Scorecard and Best Practices security hardening,

@@ -45,24 +45,24 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 4,
       "assigned": 0,
-      "changed": 5,
+      "changed": 19,
       "moved": 0,
-      "parts": 2,
+      "parts": 7,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-08; 5 files changed content.",
+        "sentence": "Nothing structural changed since 2026-12-09; 4 files added and 19 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "70af325aafb827f3c3c8ca5b6a8079c99d892aa2",
-      "generatedAt": "2026-12-08T20:56:35.990Z"
+      "commit": "6a9570df44aa379bfd35ac870b9c83062150fdb4",
+      "generatedAt": "2026-12-09T01:31:43.947Z"
     },
     "unchanged": true
   },
@@ -148,9 +148,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "6a9570df44aa379bfd35ac870b9c83062150fdb4",
+  "commit": "1e8a1f35268e24ba5547b420edb51058989d2f9d",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Python (151 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 8 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.",
+  "derived": "11 parts, mostly Python (155 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 8 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.",
   "doors": [
     {
       "checks": [
@@ -171,7 +171,7 @@
         {
           "boundary": "audiobooker",
           "depth": 0,
-          "files": 46
+          "files": 48
         },
         {
           "boundary": "fuzz",
@@ -181,7 +181,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 97
+          "files": 99
         },
         {
           "boundary": "tools",
@@ -211,7 +211,7 @@
         "tools/check_pyright_gate.py"
       ],
       "runsCount": 19,
-      "runsMore": 112,
+      "runsMore": 114,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -254,7 +254,7 @@
         {
           "boundary": "audiobooker",
           "depth": 0,
-          "files": 46
+          "files": 48
         },
         {
           "boundary": "root",
@@ -397,7 +397,7 @@
         {
           "boundary": "audiobooker",
           "depth": 0,
-          "files": 38
+          "files": 40
         },
         {
           "boundary": "tools",
@@ -455,7 +455,7 @@
         {
           "boundary": "audiobooker",
           "depth": 0,
-          "files": 38
+          "files": 40
         }
       ],
       "runs": [
@@ -488,13 +488,13 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-09T01:31:43.947Z",
+  "generatedAt": "2026-12-14T00:32:15.185Z",
   "limits": [
     "14 import sites name a declared dependency that shares its name with a local module (docx); they are read as the dependency, which is not in this repository.",
-    "7 imports could not be resolved: `audiobooker/cli.py` imports a path built at run time, twice; `audiobooker/language/profile.py` imports a path built at run time; `tests/test_feat_f5_cli.py` imports a path built at run time; and 3 more.",
-    "5 writes and 6 reads use paths built at run time and are not named here.",
+    "8 imports could not be resolved: `audiobooker/cli.py` imports a path built at run time, twice; `audiobooker/language/profile.py` imports a path built at run time; `tests/test_feat_f5_cli.py` imports a path built at run time; and 4 more.",
+    "5 writes and 8 reads use paths built at run time and are not named here.",
     "1 write goes to places this repository does not track, so it is not listed as generated.",
-    "27 writes and 41 reads go to a path their caller passes, not to this repository.",
+    "29 writes and 42 reads go to a path their caller passes, not to this repository.",
     "3 writes and 5 reads go to the home directory (.local/, AppData/ and audiobooker/) or a path their caller passes, not to this repository.",
     "1 write and 3 reads go to the home directory (.config/, AppData/ and audiobooker/), not to this repository.",
     "3 reads go to the directory the command is run in, not to this repository.",
@@ -677,9 +677,9 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 97,
+  "testFiles": 99,
   "testedBy": {
-    "audiobooker": 92,
+    "audiobooker": 94,
     "examples": 0,
     "tools": 0
   },

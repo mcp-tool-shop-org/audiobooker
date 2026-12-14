@@ -237,8 +237,8 @@
         "path": ".pre-commit-config.yaml"
       },
       {
-        "commits": 13,
-        "lines": 830,
+        "commits": 14,
+        "lines": 857,
         "path": "CHANGELOG.md"
       },
       {
@@ -337,8 +337,8 @@
         "path": "assets/audiobooker-logo.png"
       },
       {
-        "commits": 9,
-        "lines": 413,
+        "commits": 10,
+        "lines": 420,
         "path": "atlas/README.md"
       },
       {
@@ -347,18 +347,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 9,
-        "lines": 1861,
+        "commits": 10,
+        "lines": 1883,
         "path": "atlas/page.json"
       },
       {
-        "commits": 9,
-        "lines": 3789,
+        "commits": 10,
+        "lines": 3883,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 9,
-        "lines": 23440,
+        "commits": 10,
+        "lines": 23456,
         "path": "atlas/structure.json"
       },
       {
@@ -662,13 +662,13 @@
         "path": "npm/bin/audiobooker.js"
       },
       {
-        "commits": 12,
-        "lines": 95,
+        "commits": 13,
+        "lines": 97,
         "path": "npm/package.json"
       },
       {
-        "commits": 17,
-        "lines": 375,
+        "commits": 18,
+        "lines": 377,
         "path": "pyproject.toml"
       },
       {
@@ -1147,8 +1147,8 @@
         "path": "tools/read_project_version.py"
       },
       {
-        "commits": 2,
-        "lines": 6515,
+        "commits": 3,
+        "lines": 6517,
         "path": "uv.lock"
       }
     ]
@@ -1157,9 +1157,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-09T01:31:43.947Z",
+  "generatedAt": "2026-12-14T00:32:15.185Z",
   "generatedFrom": {
-    "commit": "6a9570df44aa379bfd35ac870b9c83062150fdb4"
+    "commit": "1e8a1f35268e24ba5547b420edb51058989d2f9d"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -1369,43 +1369,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 8,
-      "shared": 8,
+      "either": 9,
+      "shared": 9,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 8,
-      "shared": 8,
+      "either": 9,
+      "shared": 9,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 8,
-      "shared": 8,
+      "either": 9,
+      "shared": 9,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 8,
-      "shared": 8,
+      "either": 9,
+      "shared": 9,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 8,
-      "shared": 8,
+      "either": 9,
+      "shared": 9,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 8,
-      "shared": 8,
+      "either": 9,
+      "shared": 9,
       "strength": 1
     },
     {
@@ -1468,16 +1468,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-08T16:36:23-05:00",
-    "inScopeFiles": 219,
+    "headDate": "2026-12-08T20:37:02-05:00",
+    "inScopeFiles": 223,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 116,
+    "qualifyingCommits": 117,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-11T21:36:23.000Z",
+    "since": "2026-06-12T01:37:02.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

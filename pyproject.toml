@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "audiobooker-ai"
-version = "3.1.1"
+version = "3.2.0"
 description = "AI Audiobook Generator - Convert books to narrated audiobooks"
 readme = "README.md"
 license = {text = "MIT"}
@@ -48,10 +48,8 @@ dependencies = [
 # bound, pdf/docx/rich/render did not, with no stated reason either way. The
 # inconsistency itself was the finding; each line below is capped or left
 # open for a specific, stated reason instead of a blanket "cap everything"
-# reflex. The shared thread for render/pdf/docx: none of these three extras
-# is installed by CI (ci.yml only ever installs the `dev` extra), so a
-# breaking major version is caught nowhere before it reaches an end user at
-# runtime -- and for pdf/docx specifically, audiobooker/parser/pdf.py and
+# reflex. For pdf/docx: neither extra is installed in the standard unit-test
+# CI matrix (3.12 installs `dev` + `render`), and audiobooker/parser/pdf.py and
 # parser/docx.py both wrap the only call into these libraries
 # (fitz.open()/docx.Document()) in a broad `except Exception` that reframes
 # ANY failure as "the file may be corrupted, password-protected, or not a
@@ -61,15 +59,10 @@ dependencies = [
 # fresh on every run (`pip install -e ".[dev]"`), so a breaking change there
 # fails loudly and immediately in CI, not silently in a shipped product.
 render = [
-    # Was completely unconstrained (not even a floor) despite being the
-    # single most important runtime dependency on the `render` path and,
-    # per the Dockerfile's own comment, pulling "heavy ML deps" -- the
-    # profile this finding calls out as real risk. No version was ever
-    # pinned before, so there is no in-repo evidence of a tested minimum;
-    # floor is the version verified current on PyPI on 2026-09-14 (the same
-    # day the Dockerfile's base-image digest below was re-resolved), ceiling
-    # caps the next major.
-    "voice-soundboard>=2.5.2,<3.0",
+    # Floor is voice-soundboard 2.5.10 (canonical voice_soundboard.compiler.voices
+    # catalog of 54 Kokoro voices across 8 locales + VoiceEngine/Config v2 API,
+    # closing GitHub issue #1); ceiling caps the next major.
+    "voice-soundboard>=2.5.10,<3.0",
 ]
 nlp = [
     "booknlp>=1.0,<2.0",

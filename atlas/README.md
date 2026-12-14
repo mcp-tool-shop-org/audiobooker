@@ -1,18 +1,18 @@
 # audiobooker: how it works
 
-Mapped at 2026-12-09 from commit 6a9570d by Atlas 1.28.0.
+Mapped at 2026-12-14 from commit 1e8a1f3 by Atlas 1.28.0.
 
 ## What this is
 
-11 parts, mostly Python (151 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 8 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.
+11 parts, mostly Python (155 files), CSS (2), JavaScript (2), TypeScript (2) and Astro (1). Work enters through 8 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI, @mcptoolshop/audiobooker to npm, and a container image. It deploys a site to GitHub Pages. People run audiobooker. Other repositories use the Audiobooker action.
 
-## What changed since 2026-12-08 (70af325)
+## What changed since 2026-12-09 (6a9570d)
 
-Nothing structural changed since 2026-12-08; 5 files changed content.
+Nothing structural changed since 2026-12-09; 4 files added and 19 changed content.
 
 ## What comes in
 
-1. **CI.** On a pull request to main; on a push to main touching 8 paths; or by hand. Runs audiobooker/__init__.py, audiobooker/casting/voice_registry.py, audiobooker/casting/voice_suggester.py and 112 more; checks audiobooker/, fuzz/ and tools/.
+1. **CI.** On a pull request to main; on a push to main touching 8 paths; or by hand. Runs audiobooker/__init__.py, audiobooker/casting/voice_registry.py, audiobooker/casting/voice_suggester.py and 114 more; checks audiobooker/, fuzz/ and tools/.
 2. **Publish to GHCR.** When a release is published; or by hand. Runs audiobooker/cli.py; packs LICENSE, README.md, audiobooker/ and 2 more into an image. On a release event, it also runs tools/read_project_version.py.
 3. **Release.** When a tag matching `v*` is pushed; or by hand. On a tag push, it runs audiobooker/renderer/progress.py and tools/read_project_version.py.
 4. **Deploy site to GitHub Pages.** On a pull request to main touching 2 paths; on a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
@@ -110,10 +110,10 @@ Read those in order to follow one pull request end to end.
 ## What this map cannot see
 
 - 14 import sites name a declared dependency that shares its name with a local module (docx); they are read as the dependency, which is not in this repository.
-- 7 imports could not be resolved: `audiobooker/cli.py` imports a path built at run time, twice; `audiobooker/language/profile.py` imports a path built at run time; `tests/test_feat_f5_cli.py` imports a path built at run time; and 3 more.
-- 5 writes and 6 reads use paths built at run time and are not named here.
+- 8 imports could not be resolved: `audiobooker/cli.py` imports a path built at run time, twice; `audiobooker/language/profile.py` imports a path built at run time; `tests/test_feat_f5_cli.py` imports a path built at run time; and 4 more.
+- 5 writes and 8 reads use paths built at run time and are not named here.
 - 1 write goes to places this repository does not track, so it is not listed as generated.
-- 27 writes and 41 reads go to a path their caller passes, not to this repository.
+- 29 writes and 42 reads go to a path their caller passes, not to this repository.
 - 3 writes and 5 reads go to the home directory (.local/, AppData/ and audiobooker/) or a path their caller passes, not to this repository.
 - 1 write and 3 reads go to the home directory (.config/, AppData/ and audiobooker/), not to this repository.
 - 3 reads go to the directory the command is run in, not to this repository.

@@ -800,6 +800,14 @@ class TestUtteranceCachePathLength:
         """
         if os.name != "nt":
             pytest.skip("Windows MAX_PATH overflow is platform-specific")
+        probe = _grow_dir(tmp_path / "_probe", WINDOWS_MAX_PATH + 20)
+        try:
+            probe.mkdir(parents=True, exist_ok=True)
+            (probe / "x").write_bytes(b"0")
+        except OSError:
+            pass
+        else:
+            pytest.skip("Windows LongPathsEnabled=1 is active on this host")
 
         from audiobooker.renderer.cache_manifest import (
             get_cache_root,
@@ -854,6 +862,14 @@ class TestUtteranceCachePathLength:
         """
         if os.name != "nt":
             pytest.skip("Windows MAX_PATH overflow is platform-specific")
+        probe = _grow_dir(tmp_path / "_probe", WINDOWS_MAX_PATH + 20)
+        try:
+            probe.mkdir(parents=True, exist_ok=True)
+            (probe / "x").write_bytes(b"0")
+        except OSError:
+            pass
+        else:
+            pytest.skip("Windows LongPathsEnabled=1 is active on this host")
 
         from audiobooker.renderer.engine import RenderError
 

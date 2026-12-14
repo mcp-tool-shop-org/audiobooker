@@ -67,6 +67,8 @@ audiobooker/
   review.py          review format import/export
   models.py          core data models (Chapter, Utterance, Character, CastingTable, ProjectConfig)
   project.py         AudiobookProject orchestration
+  mcp_server.py      pure-stdlib MCP JSON-RPC 2.0 stdio server (7 tools)
+  compass.py         Tool Compass gateway config + MCP client snippet builders
   cli.py             CLI entrypoint
 ```
 
