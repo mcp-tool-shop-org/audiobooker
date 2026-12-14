@@ -57,9 +57,16 @@ Every command supports `-h`/`--help`. Global flags (before or after the subcomma
 | `cache info\|clean\|clean-failed` | Manage the render cache. |
 | `completion bash\|zsh\|fish` | Print a shell-completion script. |
 
+## MCP & Tool Compass
+
+| Command | Description |
+|---------|-------------|
+| `mcp` | Run the pure-stdlib MCP JSON-RPC 2.0 stdio server (`--trust-project-config`). Exposes `audiobooker_diagnose`, `audiobooker_voices`, `audiobooker_inspect_book`, `audiobooker_suggest_casting`, `audiobooker_compile_project`, `audiobooker_project_status`, and `audiobooker_render`. |
+| `compass` | Build `tool-compass` gateway configs and client snippets. Flags: `--mode creative-worlds\|jam-studio\|solo\|full-studio`, `--servers`, `--embedder ollama\|npu\|openai-compatible\|hash`, `--embed-url`, `--embed-model`, `--inline-schemas`, `--local`, `--tts-url`, `--soundboard-backend`, `--out`, `--client claude\|antigravity\|cursor\|vscode`, `--runner npx\|uvx\|python\|docker`, `--config-path`, `--server-name`, `--json`. |
+
 ## Engines & configuration
 
-- **`--engine NAME`** (render/batch/preview/make/voices) selects a TTS backend resolved from `--engine` > `AUDIOBOOKER_ENGINE` > config > the built-in `voice-soundboard`. Plugins register via the `audiobooker.tts_engines` entry-point group.
+- **`--engine NAME`** (render/batch/preview/make/voices) selects a TTS backend resolved from `--engine` > `AUDIOBOOKER_ENGINE` > config > the built-in `voice-soundboard` (`>= 2.5.10`). Within `voice-soundboard`, `AUDIOBOOKER_SOUNDBOARD_BACKEND` selects the sub-backend (`kokoro`, `piper`, `openai`, `coqui`, `mock`, `auto`) and `VOICE_SOUNDBOARD_TTS_URL` optionally delegates synthesis to an HTTPS or loopback HTTP TTS endpoint. Plugins register via the `audiobooker.tts_engines` entry-point group.
 - **Config file** — `.audiobookerrc` (TOML) or `[tool.audiobooker]` in `pyproject.toml`, merged under explicit CLI flags. Common keys: `output_format`, `output_profile`, `lang`, `jobs`, `booknlp_mode`, `emotion_mode`, `chapter_pause_ms`. An unrecognised key is reported with the nearest valid one rather than silently ignored.
 
 ## The render cache

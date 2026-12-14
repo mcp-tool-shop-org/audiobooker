@@ -196,9 +196,12 @@ class TestCacheWithManifest:
 
 
 class TestDiagnoseHuman:
-    def test_diagnose_human_not_ready(self, capsys):
-        # voice-soundboard is absent here, so the box is NOT ready and the
-        # human branch prints the missing-component summary.
+    def test_diagnose_human_not_ready(self, monkeypatch, capsys):
+        import sys
+
+        # Simulate voice-soundboard absent so the box is NOT ready and the
+        # human branch prints the missing-component summary even when [render] is installed.
+        monkeypatch.setitem(sys.modules, "voice_soundboard", None)
         code = main(["diagnose"])
         assert code == 1
         out = capsys.readouterr().out
@@ -214,9 +217,12 @@ class TestDiagnoseHuman:
 
 
 class TestVoicesBranches:
-    def test_voices_human_offline_note(self, capsys):
-        # voice-soundboard is absent, so the human listing prints the
+    def test_voices_human_offline_note(self, monkeypatch, capsys):
+        import sys
+
+        # Simulate voice-soundboard absent so the human listing prints the
         # built-in-catalog note on stderr before the catalog.
+        monkeypatch.setitem(sys.modules, "voice_soundboard", None)
         code = main(["voices"])
         assert code == 0
         cap = capsys.readouterr()
@@ -229,7 +235,10 @@ class TestVoicesBranches:
         err = capsys.readouterr().err
         assert "no-such-engine-xyz" in err or "engine" in err.lower()
 
-    def test_voices_search_no_matches_empty_list(self, capsys):
+    def test_voices_search_no_matches_empty_list(self, monkeypatch, capsys):
+        import sys
+
+        monkeypatch.setitem(sys.modules, "voice_soundboard", None)
         code = main(["voices", "--search", "zzz-no-voice-matches", "--json"])
         assert code == 0
         payload = json.loads(capsys.readouterr().out)

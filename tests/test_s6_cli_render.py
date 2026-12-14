@@ -430,8 +430,11 @@ class TestDiagnoseCommand:
         # Exit code tracks readiness.
         assert (code == 0) is bool(payload["ready"])
 
-    def test_diagnose_reports_missing_backend_as_not_ready(self, capsys):
-        """voice-soundboard is absent here, so the box is NOT ready."""
+    def test_diagnose_reports_missing_backend_as_not_ready(self, monkeypatch, capsys):
+        """When voice-soundboard is absent, the box is NOT ready."""
+        import sys
+
+        monkeypatch.setitem(sys.modules, "voice_soundboard", None)
         code = main(["diagnose", "--json"])
         payload = json.loads(capsys.readouterr().out)
         assert payload["ready"] is False

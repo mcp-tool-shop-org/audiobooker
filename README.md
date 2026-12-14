@@ -67,7 +67,7 @@ re-synthesizing the book.
 
 </details>
 
-**Rendering audio** needs the [`voice-soundboard`](https://pypi.org/project/voice-soundboard/) TTS engine (the `[render]` extra) and **FFmpeg** on PATH (`winget install ffmpeg` · `brew install ffmpeg` · `apt install ffmpeg`). Everything up to render — parse, cast, compile, review — works without them. Run `audiobooker diagnose` to check your setup.
+**Rendering audio** needs the [`voice-soundboard`](https://pypi.org/project/voice-soundboard/) TTS engine (`>= 2.5.10`, via the `[render]` extra — 54 Kokoro voices across 8 locales, or a remote HTTP TTS endpoint via `VOICE_SOUNDBOARD_TTS_URL`) and **FFmpeg** on PATH (`winget install ffmpeg` · `brew install ffmpeg` · `apt install ffmpeg`). Everything up to render — parse, cast, compile, review — works without them. Run `audiobooker diagnose` to check your setup.
 
 <details>
 <summary>From source</summary>
@@ -217,6 +217,8 @@ title is their decision, not a property of the file you just produced.
 | `export-chapters` · `podcast` | Chapter cue sheet (ffmetadata/cue/json) · podcast RSS feed |
 | `preview` · `batch` · `diagnose` | Voice QA clip · batch/`--manifest` · environment check (exits non-zero when the box cannot render) |
 | `load <file>` | Open an existing `.audiobooker` project |
+| `mcp` | Run the pure-stdlib MCP JSON-RPC 2.0 stdio server (7 audiobook tools) |
+| `compass` | Generate `tool-compass` gateway configs (`--mode`, `--embedder`, `--out`) and MCP client snippets (`--client`, `--runner`) |
 | `voices` · `chapters` · `speakers` · `speakers merge` · `info` · `status` · `cache` · `emotions` · `pronunciation` · `completion` | Inspect & manage (`speakers merge <from> <to>` folds duplicate names into one cast slot) |
 
 Every command supports `-h/--help`. Global flags: `--silent`, `--debug`. **Exit codes:** `0` ok · `1` user error (including a book that would not compile, or a render refused because attribution failed) · `2` runtime · `3` partial (batch).
@@ -236,13 +238,23 @@ booknlp_mode = "auto"
 
 ## Pluggable TTS engines
 
-The default engine is `voice-soundboard`, but the synthesis backend is swappable via setuptools entry-points (`audiobooker.tts_engines`):
+The default engine is `voice-soundboard` (`>= 2.5.10`; sub-backend selectable via `AUDIOBOOKER_SOUNDBOARD_BACKEND=kokoro|piper|openai|mock` or remote HTTP TTS via `VOICE_SOUNDBOARD_TTS_URL`), and the synthesis backend is swappable via setuptools entry-points (`audiobooker.tts_engines`):
 
 ```bash
 audiobooker render --engine piper      # or set AUDIOBOOKER_ENGINE=piper
 ```
 
 A plugin (`pip install audiobooker-piper`) registers itself; no fork required.
+
+## MCP server & Tool Compass
+
+Expose Audiobooker to MCP clients directly over stdio (zero extra dependencies), or index it alongside studio servers behind [`tool-compass`](https://www.npmjs.com/package/@mcptoolshop/tool-compass):
+
+```bash
+audiobooker mcp                                                        # stdio MCP server (7 tools)
+audiobooker compass --mode creative-worlds --out compass_config.json   # write BOM-free Tool Compass config
+audiobooker compass --client claude --runner npx --config-path ./compass_config.json
+```
 
 ## Python API
 
@@ -268,7 +280,7 @@ audiobooker/
 ├── casting/     # dialogue detection, voice suggestion, presets, cast-fill
 ├── nlp/         # BookNLP adapter, emotion inference, speaker/alias resolution
 ├── renderer/    # synthesis, chapter+utterance cache, mastering, assembly, RSS
-├── config_file.py · review.py · project.py · cli.py
+├── config_file.py · review.py · project.py · mcp_server.py · compass.py · cli.py
 ```
 
 ```

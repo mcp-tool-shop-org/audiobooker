@@ -155,20 +155,87 @@ class SpeakerSuggestions:
 class VoiceInfo:
     """Metadata about a voice."""
     voice_id: str
-    gender: str = "unknown"   # "male" | "female" | "unknown"
-    accent: str = "american"  # "american" | "british" | "unknown"
+    gender: str = "unknown"   # "male" | "female" | "neutral" | "unknown"
+    accent: str = "american"  # "american" | "british" | "japanese" | ... | "unknown"
     style: str = "neutral"    # "neutral" | "expressive" | "powerful" | "calm"
     tags: list[str] = field(default_factory=list)
+    name: str = ""
+    language: str = ""
 
 
-# Known voice metadata (from voice-soundboard naming convention)
-# Convention: af_ = american female, am_ = american male,
-#             bf_ = british female, bm_ = british male
+# Known voice metadata (from voice-soundboard Kokoro naming convention across 8 locales)
+# Convention: {locale}{gender}_ where gender is f=female, m=male
 _VOICE_PREFIX_MAP = {
     "af_": ("female", "american"),
     "am_": ("male", "american"),
     "bf_": ("female", "british"),
     "bm_": ("male", "british"),
+    "jf_": ("female", "japanese"),
+    "jm_": ("male", "japanese"),
+    "zf_": ("female", "chinese"),
+    "zm_": ("male", "chinese"),
+    "ef_": ("female", "spanish"),
+    "em_": ("male", "spanish"),
+    "ff_": ("female", "french"),
+    "fm_": ("male", "french"),
+    "hf_": ("female", "hindi"),
+    "hm_": ("male", "hindi"),
+    "if_": ("female", "italian"),
+    "im_": ("male", "italian"),
+    "pf_": ("female", "portuguese"),
+    "pm_": ("male", "portuguese"),
+}
+
+_PREFIX_LANGUAGE_MAP = {
+    "af_": "en",
+    "am_": "en",
+    "bf_": "en-gb",
+    "bm_": "en-gb",
+    "jf_": "ja",
+    "jm_": "ja",
+    "zf_": "zh",
+    "zm_": "zh",
+    "ef_": "es",
+    "em_": "es",
+    "ff_": "fr",
+    "fm_": "fr",
+    "hf_": "hi",
+    "hm_": "hi",
+    "if_": "it",
+    "im_": "it",
+    "pf_": "pt-br",
+    "pm_": "pt-br",
+}
+
+# Map voice-soundboard v2.5.10 VoiceInfo.style descriptors into Audiobooker's
+# 4 scoring style buckets + rich trait tags.
+_SOUNDBOARD_STYLE_MAP: dict[str, tuple[str, list[str]]] = {
+    "authoritative": ("calm", ["narrator", "authoritative"]),
+    "storytelling": ("calm", ["narrator", "warm"]),
+    "calm": ("calm", ["narrator", "gentle"]),
+    "caring": ("calm", ["narrator", "warm"]),
+    "smooth": ("calm", ["narrator", "deep"]),
+    "gentle": ("calm", ["gentle", "warm"]),
+    "soft": ("calm", ["gentle"]),
+    "warm": ("expressive", ["warm"]),
+    "musical": ("expressive", ["narrator", "elegant"]),
+    "refined": ("expressive", ["elegant", "warm"]),
+    "sophisticated": ("calm", ["narrator", "elegant"]),
+    "youthful": ("expressive", ["dialogue", "young", "energetic"]),
+    "playful": ("expressive", ["dialogue", "young", "energetic"]),
+    "bright": ("expressive", ["dialogue", "energetic"]),
+    "airy": ("expressive", ["young", "energetic"]),
+    "jolly": ("expressive", ["dialogue", "warm"]),
+    "powerful": ("powerful", ["narrator", "powerful", "commanding", "deep"]),
+    "deep": ("powerful", ["narrator", "deep", "authoritative"]),
+    "resonant": ("powerful", ["deep", "commanding"]),
+    "confident": ("neutral", ["dialogue", "clear", "commanding"]),
+    "professional": ("neutral", ["dialogue", "clear"]),
+    "balanced": ("neutral", ["clear", "neutral"]),
+    "clear": ("neutral", ["dialogue", "clear"]),
+    "friendly": ("neutral", ["dialogue", "warm"]),
+    "proper": ("neutral", ["dialogue", "refined"]),
+    "neutral": ("neutral", ["clear", "neutral"]),
 }
 
 # Curated voice notes (personality traits for better matching)
@@ -194,6 +261,54 @@ _RUNTIME_VOICE_METADATA: dict[str, dict] = {}
 _RUNTIME_METADATA_LOADED: bool = False
 
 
+def _map_soundboard_voice_entry(vid: str, vdata: object) -> dict:
+    """Convert a voice_soundboard VOICES entry (VoiceInfo dataclass or legacy dict) to metadata."""
+    if isinstance(vdata, dict):
+        return {
+            "id": str(vdata.get("id", vid)),
+            "name": str(vdata.get("name", "")),
+            "style": vdata.get("style", "neutral"),
+            "tags": list(vdata.get("tags", [])),
+            "gender": vdata.get("gender"),
+            "accent": vdata.get("accent"),
+            "language": str(vdata.get("language", "")),
+        }
+
+    # voice_soundboard.compiler.voices.VoiceInfo dataclass (id, name, gender, accent, style, language)
+    has_voice_attrs = any(
+        hasattr(vdata, attr) for attr in ("gender", "accent", "style", "language")
+    )
+    if not has_voice_attrs:
+        return {}
+
+    raw_style = str(getattr(vdata, "style", "neutral") or "neutral").lower()
+    mapped_style, derived_tags = _SOUNDBOARD_STYLE_MAP.get(
+        raw_style, ("neutral", [raw_style] if raw_style else [])
+    )
+    curated = _VOICE_NOTES.get(vid)
+    if curated:
+        # Preserve curated style and tags for the 13 anchor voices while adding
+        # non-conflicting traits so narrator/low-confidence contracts stay exact.
+        final_style = curated.get("style", mapped_style)
+        final_tags = list(curated.get("tags", []))
+    else:
+        final_style = mapped_style
+        final_tags = list(derived_tags)
+        if raw_style and raw_style not in final_tags:
+            final_tags.append(raw_style)
+
+    return {
+        "id": str(getattr(vdata, "id", vid) or vid),
+        "name": str(getattr(vdata, "name", "") or ""),
+        "gender": getattr(vdata, "gender", None),
+        "accent": getattr(vdata, "accent", None),
+        "style": final_style,
+        "raw_style": raw_style,
+        "language": str(getattr(vdata, "language", "") or ""),
+        "tags": final_tags,
+    }
+
+
 def _load_runtime_voice_metadata() -> None:
     """FT-CAST-016: Try to load voice metadata from voice-soundboard at runtime."""
     global _RUNTIME_VOICE_METADATA, _RUNTIME_METADATA_LOADED
@@ -201,17 +316,14 @@ def _load_runtime_voice_metadata() -> None:
         return
     _RUNTIME_METADATA_LOADED = True
     try:
-        from voice_soundboard.config import VOICES  # type: ignore[import-not-found]
-        for vid, vdata in VOICES.items():
-            meta = {}
-            if isinstance(vdata, dict):
-                meta = {
-                    "style": vdata.get("style", "neutral"),
-                    "tags": vdata.get("tags", []),
-                    "gender": vdata.get("gender"),
-                    "accent": vdata.get("accent"),
-                }
-            _RUNTIME_VOICE_METADATA[vid] = meta
+        from audiobooker.casting.voice_registry import load_soundboard_voices
+
+        voices_map = load_soundboard_voices()
+        for vid, vdata in voices_map.items():
+            vid_str = str(vid)
+            _RUNTIME_VOICE_METADATA[vid_str] = _map_soundboard_voice_entry(
+                vid_str, vdata
+            )
         logger.info(
             "FT-CAST-016: Loaded runtime voice metadata for %d voices from voice-soundboard",
             len(_RUNTIME_VOICE_METADATA),
@@ -222,6 +334,10 @@ def _load_runtime_voice_metadata() -> None:
         )
 
 
+# Alias matching voice-notes terminology
+_load_runtime_voice_notes = _load_runtime_voice_metadata
+
+
 def _get_voice_info(voice_id: str) -> VoiceInfo:
     """Build VoiceInfo from voice ID conventions, runtime metadata, and curated notes."""
     # FT-CAST-016: Try runtime metadata first
@@ -229,11 +345,14 @@ def _get_voice_info(voice_id: str) -> VoiceInfo:
 
     gender = "unknown"
     accent = "unknown"
+    language = ""
+    name = ""
     matched_prefix = False
     for prefix, (g, a) in _VOICE_PREFIX_MAP.items():
         if voice_id.startswith(prefix):
             gender = g
             accent = a
+            language = _PREFIX_LANGUAGE_MAP.get(prefix, "")
             matched_prefix = True
             break
 
@@ -246,16 +365,20 @@ def _get_voice_info(voice_id: str) -> VoiceInfo:
     runtime = _RUNTIME_VOICE_METADATA.get(voice_id)
     if runtime:
         style = runtime.get("style", "neutral")
-        tags = runtime.get("tags", [])
+        tags = list(runtime.get("tags", []))
         if runtime.get("gender"):
-            gender = runtime["gender"]
+            gender = str(runtime["gender"])
         if runtime.get("accent"):
-            accent = runtime["accent"]
+            accent = str(runtime["accent"])
+        if runtime.get("language"):
+            language = str(runtime["language"])
+        if runtime.get("name"):
+            name = str(runtime["name"])
         logger.debug("Voice %r: using runtime metadata", voice_id)
     else:
         notes = _VOICE_NOTES.get(voice_id, {})
         style = notes.get("style", "neutral")
-        tags = notes.get("tags", [])
+        tags = list(notes.get("tags", []))
         logger.debug("Voice %r: using fallback curated notes", voice_id)
 
     return VoiceInfo(
@@ -264,6 +387,8 @@ def _get_voice_info(voice_id: str) -> VoiceInfo:
         accent=accent,
         style=style,
         tags=tags,
+        name=name,
+        language=language,
     )
 
 
@@ -394,6 +519,17 @@ class VoiceSuggester:
             info = _get_voice_info(voice_id)
             score = 0.0
             reasons = []
+
+            # Locale match across Kokoro's 8 languages (en/ja/zh/es/fr/hi/it/pt)
+            if info.language:
+                voice_lang = info.language.split("-", 1)[0].lower()
+                target_lang = self.profile.code.split("-", 1)[0].lower()
+                if voice_lang != target_lang:
+                    score -= 0.25
+                    reasons.append(f"language mismatch ({voice_lang})")
+                elif target_lang != "en":
+                    score += 0.30
+                    reasons.append(f"language match ({target_lang})")
 
             # Gender match
             if gender_pref and info.gender == gender_pref:

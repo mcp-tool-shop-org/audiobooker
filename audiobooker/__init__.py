@@ -47,6 +47,11 @@ from audiobooker.models import (
 )
 from audiobooker.project import AudiobookProject
 from audiobooker.errors import AudiobookerError, ConfigValidationError, ErrorDetail
+from audiobooker.compass import (
+    build_compass_config,
+    build_compass_client_config,
+    write_compass_config_file,
+)
 
 __all__ = [
     "AudiobookProject",
@@ -59,4 +64,7 @@ __all__ = [
     "AudiobookerError",
     "ConfigValidationError",
     "ErrorDetail",
+    "build_compass_config",
+    "build_compass_client_config",
+    "write_compass_config_file",
 ]

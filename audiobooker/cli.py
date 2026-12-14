@@ -1613,6 +1613,123 @@ def create_parser() -> argparse.ArgumentParser:
         help="Target shell",
     )
 
+    # --- v3.2.0: mcp (pure-stdlib JSON-RPC 2.0 stdio MCP server) ---
+    subparsers.add_parser(
+        "mcp",
+        help="Run the Audiobooker MCP (Model Context Protocol) JSON-RPC 2.0 stdio server",
+    )
+
+    # --- v3.2.0: compass (Tool Compass v2.6.1+ progressive semantic gateway integration) ---
+    from audiobooker.compass import (
+        COMPASS_CLIENTS,
+        COMPASS_EMBEDDERS,
+        COMPASS_MODES,
+        COMPASS_RUNNERS,
+        SOUNDBOARD_BACKEND_CHOICES,
+    )
+
+    compass_parser = subparsers.add_parser(
+        "compass",
+        help="Generate Tool Compass (v2.6.1+) gateway config or MCP client snippet",
+    )
+    compass_parser.add_argument(
+        "--mode",
+        choices=list(COMPASS_MODES),
+        default="creative-worlds",
+        help="Studio server preset (default: creative-worlds)",
+    )
+    compass_parser.add_argument(
+        "--servers",
+        metavar="IDS",
+        default=None,
+        help="Comma-separated studio server IDs override (e.g. audiobooker,voice)",
+    )
+    compass_parser.add_argument(
+        "--embedder",
+        choices=list(COMPASS_EMBEDDERS),
+        default="ollama",
+        help="Embedding provider for Tool Compass search (default: ollama)",
+    )
+    compass_parser.add_argument(
+        "--embed-url",
+        dest="embed_url",
+        metavar="URL",
+        default=None,
+        help="Override embedding endpoint URL",
+    )
+    compass_parser.add_argument(
+        "--embed-model",
+        dest="embed_model",
+        metavar="MODEL",
+        default=None,
+        help="Override embedding model name",
+    )
+    compass_parser.add_argument(
+        "--inline-schemas",
+        dest="inline_schemas",
+        type=int,
+        default=2,
+        metavar="N",
+        help="Attach full tool schemas inline on top N compass() hits (0-10, default: 2)",
+    )
+    compass_parser.add_argument(
+        "--local",
+        action="store_true",
+        help="Point audiobooker backend at the current Python interpreter (-m audiobooker.cli mcp)",
+    )
+    compass_parser.add_argument(
+        "--tts-url",
+        dest="tts_url",
+        metavar="URL",
+        default=None,
+        help="Optional VOICE_SOUNDBOARD_TTS_URL HTTP TTS endpoint propagated into backend env",
+    )
+    compass_parser.add_argument(
+        "--soundboard-backend",
+        dest="soundboard_backend",
+        choices=list(SOUNDBOARD_BACKEND_CHOICES),
+        default=None,
+        help="Optional AUDIOBOOKER_SOUNDBOARD_BACKEND override (kokoro/piper/openai/coqui/mock/auto)",
+    )
+    compass_parser.add_argument(
+        "-o",
+        "--out",
+        metavar="PATH",
+        default=None,
+        help="Write BOM-free UTF-8 compass_config.json to PATH",
+    )
+    compass_parser.add_argument(
+        "--client",
+        choices=list(COMPASS_CLIENTS),
+        default=None,
+        help="Emit MCP client config snippet for claude, antigravity, cursor, or vscode",
+    )
+    compass_parser.add_argument(
+        "--runner",
+        choices=list(COMPASS_RUNNERS),
+        default="npx",
+        help="Tool Compass gateway launcher for --client snippet (default: npx)",
+    )
+    compass_parser.add_argument(
+        "--config-path",
+        dest="config_path",
+        metavar="PATH",
+        default=None,
+        help="TOOL_COMPASS_CONFIG path embedded in --client snippet (default: --out or ./compass_config.json)",
+    )
+    compass_parser.add_argument(
+        "--server-name",
+        dest="server_name",
+        default="tool-compass",
+        help="MCP server entry key in --client snippet (default: tool-compass)",
+    )
+    compass_parser.add_argument(
+        "--json",
+        dest="json_output",
+        action="store_true",
+        help="Emit generated config JSON to stdout even when --out writes a file",
+    )
+
     # FT-CLI-004: attach the *.audiobooker completer to -p/--project args and
     # enable argcomplete. Both are no-ops when argcomplete isn't installed.
     _attach_completers(subparsers)
@@ -4179,12 +4296,19 @@ def cmd_voices(args) -> int:
     for voice_id, desc in pairs:
         if not voice_id:
             continue
-        # Filter by gender (voice-soundboard prefix convention).
+        # Filter by gender (runtime metadata + Kokoro 8-locale prefix convention).
         if args.gender:
+            from audiobooker.casting.voice_suggester import _get_voice_info
+
+            v_info = _get_voice_info(voice_id)
             voice_gender = (
-                "female"
-                if voice_id.startswith("af_") or voice_id.startswith("bf_")
-                else "male"
+                v_info.gender
+                if v_info.gender != "unknown"
+                else (
+                    "female"
+                    if len(voice_id) >= 3 and voice_id[1] == "f" and voice_id[2] == "_"
+                    else "male"
+                )
             )
             if voice_gender != args.gender.lower():
                 continue
@@ -7607,6 +7731,67 @@ def cmd_podcast(args) -> int:
         return 1
 
 
+def cmd_mcp(_args: argparse.Namespace) -> int:
+    """Run the pure-stdlib Audiobooker MCP JSON-RPC 2.0 stdio server."""
+    from audiobooker.mcp_server import run_stdio_server
+
+    return run_stdio_server()
+
+
+def cmd_compass(args: argparse.Namespace) -> int:
+    """Generate Tool Compass (v2.6.1+) gateway config or MCP client snippet."""
+    from audiobooker.compass import (
+        CompassOptionError,
+        build_compass_client_config,
+        build_compass_config,
+        write_compass_config_file,
+    )
+
+    try:
+        raw_servers = getattr(args, "servers", None)
+        servers = raw_servers.split(",") if raw_servers is not None else None
+        gateway_cfg = build_compass_config(
+            mode=args.mode,
+            servers=servers,
+            embedder=args.embedder,
+            embed_url=args.embed_url,
+            embed_model=args.embed_model,
+            inline_schemas_top_n=args.inline_schemas,
+            local=bool(args.local),
+            tts_url=args.tts_url,
+            soundboard_backend=args.soundboard_backend,
+        )
+
+        written_path: Optional[str] = None
+        if args.out:
+            written_path = write_compass_config_file(args.out, gateway_cfg)
+
+        resolved_config_path = (
+            args.config_path or written_path or "./compass_config.json"
+        )
+
+        if args.client:
+            snippet = build_compass_client_config(
+                client=args.client,
+                runner=args.runner,
+                config_path=resolved_config_path,
+                server_name=args.server_name,
+            )
+            _emit_json(snippet)
+            return 0
+
+        if written_path and not getattr(args, "json_output", False):
+            backends_csv = ", ".join(gateway_cfg["backends"].keys())
+            _out(f"Wrote Tool Compass config ({backends_csv}) to {args.out}")
+            return 0
+
+        _emit_json(gateway_cfg)
+        return 0
+    except CompassOptionError as err:
+        _report_error(err, args)
+        return 1
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     """Main entry point."""
     # FEAT-IN-001: first thing, before anything can print. A book title the
@@ -7674,6 +7859,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         "audition": cmd_audition,
         "cast-interactive": cmd_cast_interactive,
         "completion": cmd_completion,
+        "mcp": cmd_mcp,
+        "compass": cmd_compass,
     }
 
     handler = commands.get(args.command)

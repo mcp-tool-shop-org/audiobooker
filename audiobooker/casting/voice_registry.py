@@ -7,11 +7,13 @@ making it easy to mock in tests.
 
 from __future__ import annotations
 
+import builtins
 import importlib.util
 import logging
 import sys
-from collections.abc import Iterable
-from typing import Protocol, runtime_checkable
+import types
+from collections.abc import Iterable, Mapping
+from typing import Any, Protocol, runtime_checkable
 
 from audiobooker.errors import AudiobookerError, ErrorDetail
 
@@ -178,6 +180,118 @@ def _voice_backend_installed() -> bool:
         return False
 
 
+def _is_stubbed_parent_package() -> bool:
+    """True when tests replaced ``sys.modules['voice_soundboard']`` with an in-memory stub."""
+    top_pkg = sys.modules.get(_VOICE_BACKEND_PACKAGE, _UNSET)
+    if top_pkg is _UNSET or top_pkg is None:
+        return False
+    if not isinstance(top_pkg, types.ModuleType):
+        return True
+    return getattr(top_pkg, "__file__", None) is None
+
+
+def _import_submodule_fresh(module_name: str) -> Any:
+    """Import ``module_name`` while ignoring stale on-disk entries when parent is stubbed."""
+    if _is_stubbed_parent_package():
+        cached = sys.modules.get(module_name)
+        if cached is not None and getattr(cached, "__file__", None) is not None:
+            # Parent package was monkeypatched in-memory without clearing submodules
+            # cached from an earlier real import; treat the disk cache as absent.
+            parent_paths = getattr(
+                sys.modules.get(_VOICE_BACKEND_PACKAGE), "__path__", None
+            )
+            if not parent_paths:
+                raise ModuleNotFoundError(
+                    f"No module named {module_name!r}", name=module_name
+                )
+    return builtins.__import__(module_name, fromlist=["VOICES"])
+
+
+def _extract_valid_voices_mapping(mod: Any, module_name: str) -> Mapping[str, Any]:
+    """Validate that ``mod.VOICES`` exists and is a non-empty dict-like mapping."""
+    if not hasattr(mod, "VOICES"):
+        raise VoiceBackendIncompatibleError(
+            "voice-soundboard is installed but incompatible with this release: "
+            f"cannot import name 'VOICES' from {module_name!r}. "
+            "The installed version's API has drifted.",
+            module=module_name,
+        )
+    voices_obj = getattr(mod, "VOICES")
+    if not isinstance(voices_obj, Mapping) or len(voices_obj) == 0:
+        raise VoiceBackendIncompatibleError(
+            "voice-soundboard is installed but incompatible with this release: "
+            f"{module_name!r} exposes an invalid or empty VOICES catalog. "
+            "The installed version's API has drifted.",
+            module=module_name,
+        )
+    return voices_obj
+
+
+def load_soundboard_voices() -> Mapping[str, Any]:
+    """Load the ``VOICES`` mapping from ``voice-soundboard`` (v2.5+ or legacy).
+
+    Prefers ``voice_soundboard.compiler.voices`` (canonical in v2.5.10+), falling
+    back to ``voice_soundboard.config`` only if ``voice_soundboard.compiler.voices``
+    raises ``ModuleNotFoundError``. Raises ``VoiceBackendUnavailableError`` when
+    ``voice_soundboard`` is not installed, and ``VoiceBackendIncompatibleError``
+    when ``voice_soundboard`` is installed yet neither submodule exposes a valid
+    non-empty mapping ``VOICES``.
+    """
+    primary_mod_name = f"{_VOICE_BACKEND_PACKAGE}.compiler.voices"
+    legacy_mod_name = f"{_VOICE_BACKEND_PACKAGE}.config"
+
+    if sys.modules.get(_VOICE_BACKEND_PACKAGE, _UNSET) is None:
+        raise VoiceBackendUnavailableError()
+
+    try:
+        mod = _import_submodule_fresh(primary_mod_name)
+        return _extract_valid_voices_mapping(mod, primary_mod_name)
+    except VoiceBackendIncompatibleError:
+        raise
+    except ModuleNotFoundError as primary_exc:
+        missing_primary = getattr(primary_exc, "name", None) or ""
+        if (
+            not missing_primary
+            or missing_primary == _VOICE_BACKEND_PACKAGE
+            or not _voice_backend_installed()
+        ):
+            raise VoiceBackendUnavailableError() from primary_exc
+    except ImportError as primary_exc:
+        if not _voice_backend_installed():
+            raise VoiceBackendUnavailableError() from primary_exc
+        raise VoiceBackendIncompatibleError(
+            "voice-soundboard is installed but incompatible with this release: "
+            f"{primary_exc}. The installed version's API has drifted.",
+            module=primary_mod_name,
+        ) from primary_exc
+
+    # Fallback to legacy voice_soundboard.config ONLY when compiler.voices was not found.
+    try:
+        legacy_mod = _import_submodule_fresh(legacy_mod_name)
+    except ModuleNotFoundError as exc:
+        missing = getattr(exc, "name", None) or ""
+        if not missing or missing == _VOICE_BACKEND_PACKAGE or not _voice_backend_installed():
+            raise VoiceBackendUnavailableError() from exc
+        raise VoiceBackendIncompatibleError(
+            "voice-soundboard is installed but incompatible with this release: "
+            f"no module named {missing!r} (expected "
+            f"'{primary_mod_name}' or legacy '{legacy_mod_name}'). "
+            "The installed version's API has drifted — check its version, "
+            "do not reinstall the same one.",
+            module=missing,
+        ) from exc
+    except ImportError as exc:
+        if not _voice_backend_installed():
+            raise VoiceBackendUnavailableError() from exc
+        raise VoiceBackendIncompatibleError(
+            "voice-soundboard is installed but incompatible with this release: "
+            f"{exc}. The installed version's API has drifted.",
+            module=legacy_mod_name,
+        ) from exc
+
+    return _extract_valid_voices_mapping(legacy_mod, legacy_mod_name)
+
+
 def get_available_voices(engine: object | None = None) -> set[str]:
     """
     Query the active TTS engine (or voice-soundboard) for available voice IDs.
@@ -186,7 +300,8 @@ def get_available_voices(engine: object | None = None) -> set[str]:
     result is used (a pluggable engine advertises its own catalog). Otherwise
     — including the default ``engine=None`` path and engines that don't
     implement ``list_voices()`` — this falls back to importing the
-    voice-soundboard catalog, exactly as before.
+    voice-soundboard catalog (`voice_soundboard.compiler.voices.VOICES` in
+    v2.5.10+, with fallback to legacy `voice_soundboard.config.VOICES`).
 
     Args:
         engine: Optional TTS engine. When it has a ``list_voices()`` method,
@@ -198,7 +313,7 @@ def get_available_voices(engine: object | None = None) -> set[str]:
 
     Raises:
         ImportError: If no engine is given (or the engine lacks ``list_voices``)
-            and voice-soundboard is not installed.
+            and voice-soundboard is not installed or incompatible.
     """
     # FT-ENGINE-001: prefer an engine that advertises its own voices. Callers
     # must tolerate the method's absence, so probe with hasattr() rather than
@@ -209,32 +324,8 @@ def get_available_voices(engine: object | None = None) -> set[str]:
         # so downstream set algebra (validate_voices) keeps working unchanged.
         return set(voices)
 
-    try:
-        from voice_soundboard.config import VOICES  # type: ignore[import-not-found]
-    except ModuleNotFoundError as exc:
-        # Branch on WHICH module was missing. Only the top-level package being
-        # absent means "not installed"; a missing submodule means the package is
-        # there but does not look the way this release expects.
-        missing = getattr(exc, "name", None) or ""
-        if not missing or missing == _VOICE_BACKEND_PACKAGE or not _voice_backend_installed():
-            raise VoiceBackendUnavailableError() from exc
-        raise VoiceBackendIncompatibleError(
-            "voice-soundboard is installed but incompatible with this release: "
-            f"no module named {missing!r} (expected "
-            f"'{_VOICE_BACKEND_PACKAGE}.config'). The installed version's API "
-            "has drifted — check its version, do not reinstall the same one.",
-            module=missing,
-        ) from exc
-    except ImportError as exc:
-        # e.g. "cannot import name 'VOICES'" — the module exists, the symbol
-        # does not. Same class of failure: installed but drifted.
-        raise VoiceBackendIncompatibleError(
-            "voice-soundboard is installed but incompatible with this release: "
-            f"{exc}. The installed version's API has drifted.",
-            module=f"{_VOICE_BACKEND_PACKAGE}.config",
-        ) from exc
-
-    return set(VOICES.keys())
+    voices_map = load_soundboard_voices()
+    return {str(k) for k in voices_map.keys()}
 
 
 def validate_voices(

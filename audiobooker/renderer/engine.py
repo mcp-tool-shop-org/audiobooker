@@ -2,25 +2,37 @@
 Render Engine for Audiobooker.
 
 Synthesizes chapters to audio. Accepts an injected TTSEngine for testability;
-defaults to the real voice-soundboard DialogueEngine when none is provided.
+defaults to the built-in voice-soundboard v2.5+ VoiceEngine adapter (or
+VOICE_SOUNDBOARD_TTS_URL HTTP TTS endpoint) when none is provided.
 
 Supports persistent chapter cache with manifest-driven resume.
 """
 
+import array
+import base64
 import errno
+import io
+import ipaddress
 import json
 import logging
 import os
+import re
 import shutil
+import sys
+import tempfile
 import threading
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import uuid
+import wave
 from xml.sax.saxutils import escape as _xml_escape
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, asdict, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional, Callable, TYPE_CHECKING
+from typing import Any, Optional, Callable, TYPE_CHECKING
 
 from audiobooker.errors import AudiobookerError, ErrorDetail
 from audiobooker import formats as audio_formats
@@ -526,18 +538,469 @@ class RenderLog:
 # Real engine factory (lazy import — no top-level voice_soundboard dep)
 # ---------------------------------------------------------------------------
 
-class _VoiceSoundboardEngine:
-    """Wraps voice-soundboard's DialogueEngine to satisfy TTSEngine protocol."""
+SOUNDBOARD_BACKEND_ENV_VAR = "AUDIOBOOKER_SOUNDBOARD_BACKEND"
+SOUNDBOARD_TTS_URL_ENV_VAR = "VOICE_SOUNDBOARD_TTS_URL"
+SOUNDBOARD_TTS_TOKEN_ENV_VAR = "VOICE_SOUNDBOARD_TTS_TOKEN"
+SOUNDBOARD_ALLOW_INSECURE_HTTP_ENV_VAR = "VOICE_SOUNDBOARD_ALLOW_INSECURE_HTTP"
 
-    def __init__(self):
+_SCRIPT_SPEAKER_LINE_RE = re.compile(r"^\[S\d+:([^\]]+)\]\s*(.*)$")
+_SCRIPT_PAUSE_LINE_RE = re.compile(r"^\[PAUSE\]\s*(.*)$")
+_SCRIPT_SFX_LINE_RE = re.compile(r"^\[SFX\]\s*(.*)$")
+_SCRIPT_PARAM_HINT_RE = re.compile(r"^\{([a-z_]+):([+-]?[0-9]*\.?[0-9]+)\}\s*")
+_HTTP_MAX_RESPONSE_BYTES = 50 * 1024 * 1024  # 50 MiB cap on HTTP TTS responses
+
+
+@dataclass
+class _ScriptItem:
+    """One parsed turn from Audiobooker's intermediate synthesis script."""
+    kind: str  # "speech" | "pause" | "sfx"
+    speaker: str = "narrator"
+    text: str = ""
+    emotion: Optional[str] = None
+    intensity: Optional[float] = None
+    speed: Optional[float] = None
+    pause_ms: int = 0
+
+
+def _parse_script_body(
+    raw_body: str,
+) -> tuple[Optional[str], Optional[float], dict[str, float], str]:
+    """Extract leading ``(emotion[:intensity])`` and ``{speed:X}`` hints from a line body."""
+    from audiobooker.casting.dialogue import parse_emotion_tag
+
+    emotion, intensity, rest = parse_emotion_tag(raw_body)
+    params: dict[str, float] = {}
+    while True:
+        match = _SCRIPT_PARAM_HINT_RE.match(rest)
+        if not match:
+            break
+        key = match.group(1)
         try:
-            from voice_soundboard.dialogue.engine import DialogueEngine  # type: ignore[import-not-found]
-        except ImportError:
+            params[key] = float(match.group(2))
+        except ValueError:
+            pass
+        rest = rest[match.end():]
+    return emotion, intensity, params, rest
+
+
+def _parse_synthesis_script(script: str) -> list[_ScriptItem]:
+    """Parse ``utterances_to_script`` tagged lines (or plain preview text) into turns."""
+    if not script or not script.strip():
+        return []
+
+    items: list[_ScriptItem] = []
+    for raw_line in script.splitlines():
+        m_pause = _SCRIPT_PAUSE_LINE_RE.match(raw_line)
+        if m_pause:
+            items.append(
+                _ScriptItem(kind="pause", pause_ms=_pause_break_ms(m_pause.group(1)))
+            )
+            continue
+
+        if _SCRIPT_SFX_LINE_RE.match(raw_line):
+            items.append(_ScriptItem(kind="sfx"))
+            continue
+
+        m_speaker = _SCRIPT_SPEAKER_LINE_RE.match(raw_line)
+        if m_speaker:
+            speaker = m_speaker.group(1).strip() or "narrator"
+            emotion, intensity, params, text = _parse_script_body(m_speaker.group(2))
+            items.append(
+                _ScriptItem(
+                    kind="speech",
+                    speaker=speaker,
+                    text=text,
+                    emotion=emotion,
+                    intensity=intensity,
+                    speed=params.get("speed"),
+                )
+            )
+            continue
+
+        stripped = raw_line.strip()
+        if not stripped:
+            continue
+        if items and items[-1].kind == "speech":
+            items[-1].text = f"{items[-1].text}\n{stripped}".strip()
+        else:
+            emotion, intensity, params, text = _parse_script_body(stripped)
+            items.append(
+                _ScriptItem(
+                    kind="speech",
+                    speaker="narrator",
+                    text=text,
+                    emotion=emotion,
+                    intensity=intensity,
+                    speed=params.get("speed"),
+                )
+            )
+    return items
+
+
+def _resolve_script_voice(speaker: str, voices: dict[str, str]) -> str:
+    """Resolve a speaker key against ``voices``, falling back to narrator / af_heart."""
+    if voices:
+        if speaker in voices and voices[speaker]:
+            return voices[speaker]
+        from audiobooker.models import CastingTable
+
+        norm = CastingTable.normalize_key(speaker)
+        if norm in voices and voices[norm]:
+            return voices[norm]
+        for fallback_key in ("narrator", "narration"):
+            if fallback_key in voices and voices[fallback_key]:
+                return voices[fallback_key]
+    return "af_heart"
+
+
+def _is_loopback_host(hostname: Optional[str]) -> bool:
+    """True when ``hostname`` is localhost or a loopback IPv4/IPv6 literal."""
+    if not hostname:
+        return False
+    host = hostname.strip().strip("[]").lower()
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _validate_outbound_tts_url(
+    raw_url: str,
+    token: Optional[str] = None,
+    allow_insecure_http: bool = False,
+) -> bool:
+    """Validate an outbound HTTP TTS URL and enforce TLS for non-loopback Bearer auth.
+
+    Returns True when the target host is loopback.
+    Raises ValueError on invalid URLs, unsupported schemes, or non-loopback
+    cleartext ``http://`` when an authentication token is configured without opt-in.
+    """
+    parsed = urllib.parse.urlsplit(raw_url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError(
+            f"Invalid VOICE_SOUNDBOARD_TTS_URL {raw_url!r}: expected an http:// or https:// URL."
+        )
+    loopback = _is_loopback_host(parsed.hostname)
+    if token and parsed.scheme == "http" and not loopback and not allow_insecure_http:
+        raise ValueError(
+            "Refusing to send VOICE_SOUNDBOARD_TTS_TOKEN over non-loopback http://. "
+            "Use https:// or set VOICE_SOUNDBOARD_ALLOW_INSECURE_HTTP=true for trusted private tunnels."
+        )
+    return loopback
+
+
+def _float_pcm_to_int16_le(samples: Any) -> bytes:
+    """Convert float32 PCM samples in [-1.0, 1.0] to little-endian 16-bit mono PCM bytes."""
+    try:
+        import numpy as np  # type: ignore[import-not-found]
+
+        arr = np.asarray(samples, dtype=np.float32).reshape(-1)
+        if arr.size == 0:
+            return b""
+        clipped = np.clip(arr, -1.0, 1.0)
+        pcm16 = (clipped * 32767.0).astype("<i2")
+        return bytes(pcm16.tobytes())
+    except ImportError:
+        buf = array.array(
+            "h",
+            (
+                int(max(-1.0, min(1.0, float(x))) * 32767.0)
+                for x in samples
+            ),
+        )
+        if sys.byteorder != "little":  # pragma: no cover - big-endian guard
+            buf.byteswap()
+        return buf.tobytes()
+
+
+def _decode_wav_bytes_to_mono_pcm16(wav_bytes: bytes) -> tuple[bytes, int]:
+    """Decode WAV bytes into little-endian 16-bit mono PCM frames + sample rate."""
+    if len(wav_bytes) < 12 or wav_bytes[:4] != b"RIFF" or wav_bytes[8:12] != b"WAVE":
+        raise ValueError("TTS endpoint response is not a valid RIFF/WAVE file.")
+
+    with wave.open(io.BytesIO(wav_bytes), "rb") as wf:
+        nchannels = wf.getnchannels()
+        sampwidth = wf.getsampwidth()
+        framerate = wf.getframerate()
+        nframes = wf.getnframes()
+        raw = wf.readframes(nframes)
+
+    if framerate <= 0:
+        raise ValueError(f"Invalid WAV sample rate: {framerate}")
+
+    if sampwidth == 2 and nchannels == 1:
+        return raw, framerate
+
+    # Convert 8-bit / 16-bit / 32-bit mono or multi-channel WAV to 16-bit mono.
+    out = array.array("h")
+    frame_stride = sampwidth * nchannels
+    total_frames = len(raw) // frame_stride if frame_stride > 0 else 0
+    for i in range(total_frames):
+        offset = i * frame_stride
+        acc = 0
+        for ch in range(nchannels):
+            pos = offset + ch * sampwidth
+            if sampwidth == 1:
+                sample = (raw[pos] - 128) << 8
+            elif sampwidth == 2:
+                sample = int.from_bytes(raw[pos : pos + 2], "little", signed=True)
+            elif sampwidth == 3:
+                val = int.from_bytes(raw[pos : pos + 3], "little", signed=False)
+                if val & 0x800000:
+                    val -= 0x1000000
+                sample = val >> 8
+            elif sampwidth == 4:
+                sample = int.from_bytes(raw[pos : pos + 4], "little", signed=True) >> 16
+            else:
+                raise ValueError(f"Unsupported WAV sample width: {sampwidth} bytes")
+            acc += sample
+        out.append(max(-32768, min(32767, acc // max(1, nchannels))))
+    if sys.byteorder != "little":  # pragma: no cover
+        out.byteswap()
+    return out.tobytes(), framerate
+
+
+class _VoiceSoundboardEngine:
+    """Adapts voice-soundboard v2.5.10+ (or VOICE_SOUNDBOARD_TTS_URL) to TTSEngine."""
+
+    def __init__(
+        self,
+        backend: Optional[str] = None,
+        *,
+        tts_url: Optional[str] = None,
+        tts_token: Optional[str] = None,
+        timeout: float = 30.0,
+    ) -> None:
+        resolved_url = (
+            (tts_url if tts_url is not None else os.environ.get(SOUNDBOARD_TTS_URL_ENV_VAR))
+            or ""
+        ).strip() or None
+
+        self._tts_url: Optional[str] = resolved_url
+        self._tts_token: Optional[str] = None
+        self._tts_is_loopback: bool = False
+        self._timeout: float = float(timeout)
+        self._engine: Any = None
+        self._compile_request: Any = None
+        self._backend_name: str = "http" if resolved_url else ""
+
+        if resolved_url is not None:
+            raw_token = (
+                tts_token
+                if tts_token is not None
+                else os.environ.get(SOUNDBOARD_TTS_TOKEN_ENV_VAR)
+            )
+            clean_token = (raw_token or "").strip() or None
+            allow_insecure = (
+                os.environ.get(SOUNDBOARD_ALLOW_INSECURE_HTTP_ENV_VAR, "")
+                .strip()
+                .lower()
+                in ("1", "true")
+            )
+            self._tts_is_loopback = _validate_outbound_tts_url(
+                resolved_url, token=clean_token, allow_insecure_http=allow_insecure
+            )
+            self._tts_token = clean_token
+            return
+
+        try:
+            from voice_soundboard import Config, VoiceEngine  # type: ignore[import-not-found]
+            from voice_soundboard.compiler import compile_request  # type: ignore[import-not-found]
+        except ImportError as exc:
             raise ImportError(
                 "voice-soundboard is required for rendering. "
                 f"{VOICE_SOUNDBOARD_INSTALL_HINT}"
+            ) from exc
+
+        env_backend = (os.environ.get(SOUNDBOARD_BACKEND_ENV_VAR) or "").strip() or None
+        explicit_backend = (
+            backend.strip() if isinstance(backend, str) and backend.strip() else None
+        )
+        # Config.backend defaults to "auto" in voice-soundboard, which falls back
+        # silently to MockBackend (100% silence) when kokoro-onnx is missing.
+        # Default explicitly to "kokoro" unless overridden by arg or env var so
+        # missing neural weights fail loudly instead of producing silent books.
+        cfg_default = getattr(Config, "backend", "auto")
+        fallback_backend = (
+            "kokoro"
+            if cfg_default in ("auto", "", None)
+            else str(cfg_default)
+        )
+        resolved_backend = explicit_backend or env_backend or fallback_backend
+
+        # Pass a temp scratch output_dir so Config.__post_init__() never creates
+        # an unwanted ./output/ folder inside the caller's working directory.
+        scratch_dir = Path(tempfile.gettempdir()) / "audiobooker_soundboard"
+        config = Config(backend=resolved_backend, output_dir=scratch_dir)
+        self._engine = VoiceEngine(config)
+        # Validate backend package availability eagerly (without loading heavy
+        # ONNX/GPU weights) so missing runtime extras fail fast at engine init
+        # with ImportError (RENDER_BACKEND_UNAVAILABLE) before any chapter loop.
+        self._engine._ensure_backend()
+        if resolved_backend == "kokoro":
+            from voice_soundboard.engine.backends.kokoro import (  # type: ignore[import-not-found]
+                is_available as _kokoro_available,
             )
-        self._engine = DialogueEngine()
+
+            if not _kokoro_available():
+                raise ImportError(
+                    "Kokoro TTS backend requires kokoro-onnx. "
+                    "Install with: pip install 'voice-soundboard[kokoro]' "
+                    "(or set VOICE_SOUNDBOARD_TTS_URL to an HTTP TTS endpoint)."
+                )
+        self._compile_request = compile_request
+        self._backend_name = resolved_backend
+
+    @property
+    def backend_name(self) -> str:
+        """Resolved voice-soundboard backend ('kokoro', 'mock', 'piper', 'http', etc.)."""
+        return self._backend_name
+
+    def _synthesize_turn_local(
+        self,
+        *,
+        text: str,
+        voice: str,
+        emotion: Optional[str],
+        speed: Optional[float],
+    ) -> tuple[bytes, int]:
+        graph = self._compile_request(
+            text,
+            voice=voice,
+            emotion=emotion,
+            speed=speed,
+            normalize=True,
+        )
+        pcm = self._engine.synthesize(graph)
+        backend_obj = getattr(self._engine, "_backend", None)
+        sample_rate = int(
+            getattr(backend_obj, "sample_rate", None)
+            or getattr(getattr(self._engine, "config", None), "sample_rate", 24000)
+            or 24000
+        )
+        return _float_pcm_to_int16_le(pcm), sample_rate
+
+    def _synthesize_turn_http(
+        self,
+        *,
+        text: str,
+        voice: str,
+        emotion: Optional[str],
+        speed: Optional[float],
+    ) -> tuple[bytes, int]:
+        assert self._tts_url is not None
+        payload: dict[str, Any] = {
+            "text": text,
+            "voice": voice,
+            "speed": speed if speed is not None else 1.0,
+            "format": "wav",
+        }
+        if emotion:
+            payload["emotion"] = emotion
+
+        headers = {"Content-Type": "application/json", "Accept": "audio/wav, application/json"}
+        if self._tts_token:
+            headers["Authorization"] = f"Bearer {self._tts_token}"
+
+        req = urllib.request.Request(
+            self._tts_url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self._timeout) as resp:
+                content_type = (resp.headers.get("Content-Type") or "").lower()
+                raw_body = resp.read(_HTTP_MAX_RESPONSE_BYTES + 1)
+        except urllib.error.HTTPError as exc:
+            detail = ""
+            try:
+                detail = exc.read(256).decode("utf-8", errors="replace")
+            except Exception:
+                pass
+            raise RuntimeError(
+                f"TTS HTTP endpoint returned HTTP {exc.code}: {detail}".strip()
+            ) from exc
+        except urllib.error.URLError as exc:
+            raise RuntimeError(
+                f"Cannot reach TTS HTTP endpoint {self._tts_url}: {exc.reason}"
+            ) from exc
+
+        if len(raw_body) > _HTTP_MAX_RESPONSE_BYTES:
+            raise RuntimeError(
+                f"TTS HTTP response exceeds {_HTTP_MAX_RESPONSE_BYTES} byte limit."
+            )
+
+        if (
+            "audio/" in content_type
+            or "application/octet-stream" in content_type
+            or raw_body[:4] == b"RIFF"
+        ):
+            return _decode_wav_bytes_to_mono_pcm16(raw_body)
+
+        try:
+            data = json.loads(raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise RuntimeError(
+                f"Unexpected non-WAV, non-JSON response from TTS endpoint (Content-Type: {content_type!r})."
+            ) from exc
+
+        if not isinstance(data, dict):
+            raise RuntimeError("TTS HTTP endpoint returned non-object JSON.")
+
+        b64 = data.get("audio_bytes_base64")
+        if isinstance(b64, str) and b64:
+            wav_bytes = base64.b64decode(b64)
+            return _decode_wav_bytes_to_mono_pcm16(wav_bytes)
+
+        audio_url = data.get("audio_url")
+        if isinstance(audio_url, str) and audio_url:
+            allow_insecure = (
+                os.environ.get(SOUNDBOARD_ALLOW_INSECURE_HTTP_ENV_VAR, "")
+                .strip()
+                .lower()
+                in ("1", "true")
+            )
+            _validate_outbound_tts_url(
+                audio_url, token=None, allow_insecure_http=allow_insecure
+            )
+            dl_req = urllib.request.Request(audio_url, method="GET")
+            with urllib.request.urlopen(dl_req, timeout=self._timeout) as dl_resp:
+                dl_bytes = dl_resp.read(_HTTP_MAX_RESPONSE_BYTES + 1)
+            if len(dl_bytes) > _HTTP_MAX_RESPONSE_BYTES:
+                raise RuntimeError("Downloaded audio_url exceeds size limit.")
+            return _decode_wav_bytes_to_mono_pcm16(dl_bytes)
+
+        audio_path = data.get("audio_path")
+        if isinstance(audio_path, str) and audio_path:
+            if not self._tts_is_loopback:
+                raise RuntimeError(
+                    "Refusing remote TTS response 'audio_path' from non-loopback endpoint."
+                )
+            wav_bytes = Path(audio_path).read_bytes()
+            return _decode_wav_bytes_to_mono_pcm16(wav_bytes)
+
+        raise RuntimeError(
+            "TTS HTTP JSON response missing 'audio_bytes_base64', 'audio_url', or 'audio_path'."
+        )
+
+    def _synthesize_turn(
+        self,
+        *,
+        text: str,
+        voice: str,
+        emotion: Optional[str],
+        speed: Optional[float],
+    ) -> tuple[bytes, int]:
+        if self._tts_url is not None:
+            return self._synthesize_turn_http(
+                text=text, voice=voice, emotion=emotion, speed=speed
+            )
+        return self._synthesize_turn_local(
+            text=text, voice=voice, emotion=emotion, speed=speed
+        )
 
     def synthesize(
         self,
@@ -546,33 +1009,84 @@ class _VoiceSoundboardEngine:
         output_path: Path,
         progress_callback: Optional[Callable] = None,
     ) -> SynthesisResult:
-        result = self._engine.synthesize(
-            script=script,
-            voices=voices,
-            output_path=output_path,
-            progress_callback=progress_callback,
-        )
+        out_path = Path(output_path)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+
+        items = _parse_synthesis_script(script)
+        total = len(items)
+        sample_rate = 24000
+        chunks: list[tuple[str, Any]] = []
+        prev_speaker: Optional[str] = None
+
+        for idx, item in enumerate(items, 1):
+            if item.kind == "pause":
+                if item.pause_ms > 0:
+                    chunks.append(("silence_ms", item.pause_ms))
+            elif item.kind == "sfx":
+                pass
+            else:
+                spoken = item.text.strip()
+                if spoken:
+                    if prev_speaker is not None and item.speaker != prev_speaker:
+                        chunks.append(("silence_ms", SPEAKER_CHANGE_BREAK_MS))
+                    voice_id = _resolve_script_voice(item.speaker, voices)
+                    speed = (
+                        max(0.5, min(2.0, float(item.speed)))
+                        if item.speed is not None
+                        else None
+                    )
+                    pcm_bytes, sr = self._synthesize_turn(
+                        text=spoken,
+                        voice=voice_id,
+                        emotion=item.emotion,
+                        speed=speed,
+                    )
+                    if sr > 0:
+                        sample_rate = sr
+                    chunks.append(("pcm16", pcm_bytes))
+                    prev_speaker = item.speaker
+
+            if progress_callback is not None:
+                progress_callback(idx, total)
+
+        pcm_buffer = bytearray()
+        for kind, payload in chunks:
+            if kind == "silence_ms":
+                silence_frames = max(0, int(round(float(payload) * sample_rate / 1000.0)))
+                pcm_buffer.extend(b"\x00\x00" * silence_frames)
+            else:
+                pcm_buffer.extend(payload)
+
+        if len(pcm_buffer) == 0 and items:
+            # Ensure non-zero WAV frame duration on punctuation-only/empty-token lines
+            pcm_buffer.extend(b"\x00\x00" * max(1, int(0.05 * sample_rate)))
+
+        with wave.open(str(out_path), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(sample_rate)
+            wf.writeframes(pcm_buffer)
+
+        num_frames = len(pcm_buffer) // 2
+        duration_seconds = num_frames / float(sample_rate) if sample_rate > 0 else 0.0
         return SynthesisResult(
-            audio_path=result.audio_path,
-            duration_seconds=result.duration_seconds,
+            audio_path=out_path,
+            duration_seconds=duration_seconds,
         )
 
     def capabilities(self) -> dict[str, bool]:
         """Advertise the built-in engine's capabilities (TTSEngine protocol).
 
-        The voice-soundboard engine is stateful, so it does NOT opt into
-        concurrent ``synthesize()`` (``thread_safe`` stays False — see the
-        contract in ``protocols.TTSEngine.capabilities``). Returning the
-        conservative defaults explicitly keeps behavior identical to the prior
-        "no ``capabilities()`` method" state (``engine_is_thread_safe`` /
-        ``should_use_ssml`` already treated an absent method as all-False)
-        while satisfying the protocol structurally.
+        Keep ``ssml`` False so ``render_chapter`` / ``render_chapter_incremental``
+        always feed ``utterances_to_script`` tagged lines rather than raw XML,
+        and keep ``thread_safe`` False so concurrent ``--jobs N`` threads are
+        serialized safely around the stateful VoiceEngine instance.
         """
         return {
             "streaming": False,
-            "emotions": False,
+            "emotions": True,
             "ssml": False,
-            "multi_speaker": False,
+            "multi_speaker": True,
             "thread_safe": False,
         }
 

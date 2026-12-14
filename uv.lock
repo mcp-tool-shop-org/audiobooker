@@ -65,7 +65,7 @@ wheels = [
 
 [[package]]
 name = "audiobooker-ai"
-version = "3.1.1"
+version = "3.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "ebooklib" },
@@ -118,7 +118,7 @@ requires-dist = [
     { name = "python-docx", marker = "extra == 'docx'", specifier = ">=1.1,<2.0" },
     { name = "rich", marker = "extra == 'rich'", specifier = ">=13.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = "==0.17.6" },
-    { name = "voice-soundboard", marker = "extra == 'render'", specifier = ">=2.5.2,<3.0" },
+    { name = "voice-soundboard", marker = "extra == 'render'", specifier = ">=2.5.10,<3.0" },
 ]
 provides-extras = ["render", "nlp", "pdf", "docx", "rich", "dev"]
 
@@ -4088,7 +4088,7 @@ wheels = [
 
 [[package]]
 name = "voice-soundboard"
-version = "2.5.7"
+version = "2.5.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or python_full_version >= '3.14'" },
@@ -4096,9 +4096,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "soundfile" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e0/5f/7a173b1ad305684764171ba8068ad4c7fb9cf510052a28f561b414ff22da/voice_soundboard-2.5.7.tar.gz", hash = "sha256:edd6ef78170cf03287147b1551e2e6886fd282fb60bee8f656d11c2a5ba60a4c", size = 1135192, upload-time = "2026-12-06T08:00:55.268Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e1/3c/6bac128787aabf585e8b047000354278b61563aa21b2ce7b371f00fb8ad6/voice_soundboard-2.5.10.tar.gz", hash = "sha256:9be17d5336c0dd466c88b982202a07a8a483b6b443e0594cea0ec7a4b17db1b4", size = 1634080, upload-time = "2026-12-13T21:40:03.84Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/3b/e00ccfddbe2bd54585c1e6b5c8823b4b4476929f52189e8db5bd626e9e25/voice_soundboard-2.5.7-py3-none-any.whl", hash = "sha256:517f1faca0724383f03bc60231cb83e19c927f2b1ea7fc0cf33e581d34c2d8eb", size = 387590, upload-time = "2026-12-06T08:00:53.871Z" },
+    { url = "https://files.pythonhosted.org/packages/4a/e6/2103838b59ac6bd7d8050a5836a93c40422b00ca8dd2b331c1a7c564400d/voice_soundboard-2.5.10-py3-none-any.whl", hash = "sha256:a52d61d568b186095391342f5abc04781fc840f910eec019122c10cddf7f0482", size = 396304, upload-time = "2026-12-13T21:40:02.29Z" },
 ]
 
 [[package]]

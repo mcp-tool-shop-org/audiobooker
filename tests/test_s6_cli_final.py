@@ -844,9 +844,12 @@ class TestVoices:
     def test_voices_gender_filter_json(self, capsys):
         assert main(["voices", "-g", "female", "--json"]) == 0
         data = json.loads(capsys.readouterr().out)
+        assert data["voices"]
         for v in data["voices"]:
             vid = v["voice_id"]
-            assert vid.startswith("af_") or vid.startswith("bf_")
+            assert vid.startswith(
+                ("af_", "bf_", "jf_", "zf_", "ef_", "ff_", "hf_", "if_", "pf_")
+            )
 
     def test_voices_search_no_match_empty(self, capsys):
         assert main(["voices", "--search", "zzz-no-match", "--json"]) == 0

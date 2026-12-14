@@ -51,12 +51,34 @@ logger.setLevel(logging.INFO)
 
 
 def has_voice_soundboard() -> bool:
-    """Check if voice-soundboard is available."""
+    """Check if voice-soundboard is available with a runnable synthesis backend."""
+    import os
+
     try:
-        from voice_soundboard.dialogue.engine import DialogueEngine  # noqa: F401
-        return True
+        import voice_soundboard  # noqa: F401
     except ImportError as exc:
         logger.info("voice-soundboard not available: %s", exc)
+        return False
+
+    if os.environ.get("VOICE_SOUNDBOARD_TTS_URL") or os.environ.get(
+        "AUDIOBOOKER_SOUNDBOARD_BACKEND"
+    ):
+        return True
+
+    try:
+        from voice_soundboard.engine.backends.kokoro import KokoroBackend
+
+        kb = KokoroBackend()
+        model_dir = getattr(kb, "_model_dir", None)
+        import kokoro_onnx  # noqa: F401
+
+        return bool(
+            model_dir
+            and (Path(model_dir) / "kokoro-v1.0.onnx").exists()
+            and (Path(model_dir) / "voices-v1.0.bin").exists()
+        )
+    except ImportError as exc:
+        logger.info("voice-soundboard neural backend not installed: %s", exc)
         return False
 
 
