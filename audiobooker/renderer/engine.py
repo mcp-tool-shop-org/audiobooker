@@ -9,6 +9,7 @@ Supports persistent chapter cache with manifest-driven resume.
 """
 
 import array
+import math
 import base64
 import errno
 import io
@@ -692,27 +693,58 @@ def _validate_outbound_tts_url(
 
 
 def _float_pcm_to_int16_le(samples: Any) -> bytes:
-    """Convert float32 PCM samples in [-1.0, 1.0] to little-endian 16-bit mono PCM bytes."""
+    """Convert mono or frame-major mono/stereo float PCM to little-endian mono."""
     try:
         import numpy as np  # type: ignore[import-not-found]
-
-        arr = np.asarray(samples, dtype=np.float32).reshape(-1)
-        if arr.size == 0:
-            return b""
-        clipped = np.clip(arr, -1.0, 1.0)
-        pcm16 = (clipped * 32767.0).astype("<i2")
-        return bytes(pcm16.tobytes())
     except ImportError:
-        buf = array.array(
-            "h",
-            (
-                int(max(-1.0, min(1.0, float(x))) * 32767.0)
-                for x in samples
-            ),
-        )
+        def finite(x: Any) -> float:
+            value = float(x)
+            if not math.isfinite(value):
+                raise ValueError("Non-finite PCM sample")
+            return value
+
+        buf = array.array("h")
+        width = None
+        for frame in samples:
+            row = frame if isinstance(frame, (list, tuple, array.array)) else (frame,)
+            if width is None:
+                width = len(row)
+            if width not in (1, 2) or len(row) != width:
+                raise ValueError("Expected mono or stereo PCM frames")
+            sample = sum(finite(x) / width for x in row)
+            buf.append(int(max(-1.0, min(1.0, sample)) * 32767.0))
         if sys.byteorder != "little":  # pragma: no cover - big-endian guard
             buf.byteswap()
         return buf.tobytes()
+
+    arr = np.asarray(samples, dtype=np.float32)
+    if arr.ndim not in (1, 2) or (arr.ndim == 2 and arr.shape[1] not in (1, 2)):
+        raise ValueError("Expected mono or stereo PCM frames")
+    if not np.isfinite(arr).all():
+        raise ValueError("Non-finite PCM sample")
+    if arr.ndim == 2:
+        arr = arr.mean(axis=1, dtype=np.float64)
+    return bytes((np.clip(arr, -1.0, 1.0) * 32767.0).astype("<i2").tobytes())
+
+
+def _upsample_pcm16(pcm: bytes, source_rate: int, target_rate: int) -> bytes:
+    """Interpolate lower-rate turns to the highest rate in this chapter."""
+    if source_rate == target_rate or not pcm:
+        return pcm
+    frames = array.array("h")
+    frames.frombytes(pcm)
+    if sys.byteorder != "little":  # pragma: no cover
+        frames.byteswap()
+    out = array.array("h")
+    count = round(len(frames) * target_rate / source_rate)
+    for pos in range(count):
+        i, fraction = divmod(pos * source_rate, target_rate)
+        left = frames[i]
+        right = frames[min(i + 1, len(frames) - 1)]
+        out.append(round(left + (right - left) * fraction / target_rate))
+    if sys.byteorder != "little":  # pragma: no cover
+        out.byteswap()
+    return out.tobytes()
 
 
 def _decode_wav_bytes_to_mono_pcm16(wav_bytes: bytes) -> tuple[bytes, int]:
@@ -1014,7 +1046,7 @@ class _VoiceSoundboardEngine:
 
         items = _parse_synthesis_script(script)
         total = len(items)
-        sample_rate = 24000
+        sample_rate = 0
         chunks: list[tuple[str, Any]] = []
         prev_speaker: Optional[str] = None
 
@@ -1041,21 +1073,24 @@ class _VoiceSoundboardEngine:
                         emotion=item.emotion,
                         speed=speed,
                     )
-                    if sr > 0:
-                        sample_rate = sr
-                    chunks.append(("pcm16", pcm_bytes))
+                    if not 1 <= sr <= 384000:
+                        raise ValueError(f"Invalid PCM sample rate: {sr}")
+                    sample_rate = max(sample_rate, sr)
+                    chunks.append(("pcm16", (pcm_bytes, sr)))
                     prev_speaker = item.speaker
 
             if progress_callback is not None:
                 progress_callback(idx, total)
 
+        sample_rate = sample_rate or 24000  # pause-only script
         pcm_buffer = bytearray()
         for kind, payload in chunks:
             if kind == "silence_ms":
                 silence_frames = max(0, int(round(float(payload) * sample_rate / 1000.0)))
                 pcm_buffer.extend(b"\x00\x00" * silence_frames)
             else:
-                pcm_buffer.extend(payload)
+                data, rate = payload
+                pcm_buffer.extend(_upsample_pcm16(data, rate, sample_rate))
 
         if len(pcm_buffer) == 0 and items:
             # Ensure non-zero WAV frame duration on punctuation-only/empty-token lines

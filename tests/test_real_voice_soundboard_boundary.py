@@ -555,3 +555,42 @@ class TestVoiceSoundboardHttpEndpointAndCompatibility:
         finally:
             server.shutdown()
             server.server_close()
+
+@pytest.mark.parametrize("stdlib_only", [False, True])
+def test_float_pcm_downmix_and_invalid_frames(monkeypatch, stdlib_only):
+    import struct
+    import sys
+    from audiobooker.renderer.engine import _float_pcm_to_int16_le
+
+    if stdlib_only:
+        monkeypatch.setitem(sys.modules, "numpy", None)
+    assert _float_pcm_to_int16_le([]) == b""
+    assert _float_pcm_to_int16_le([1, -1]) == struct.pack("<hh", 32767, -32767)
+    assert _float_pcm_to_int16_le([[1, -1], [0.5, 0.5]]) == struct.pack("<hh", 0, 16383)
+    for value in (float("nan"), float("inf"), float("-inf")):
+        with pytest.raises(ValueError, match="Non-finite"):
+            _float_pcm_to_int16_le([[value, 0]])
+    with pytest.raises(ValueError, match="mono or stereo"):
+        _float_pcm_to_int16_le([[1, 2, 3]])
+
+
+@pytest.mark.parametrize("rates", [(24000, 48000), (48000, 24000)])
+def test_mixed_turns_write_one_timebase(tmp_path, monkeypatch, rates):
+    import struct
+
+    engine = _VoiceSoundboardEngine(tts_url="http://127.0.0.1:8888")
+    chunks = iter((struct.pack("<h", level) * (rate // 100), rate)
+                  for rate, level in zip(rates, (100, -100)))
+    monkeypatch.setattr(engine, "_synthesize_turn", lambda **kwargs: next(chunks))
+    path = tmp_path / "mix.wav"
+    engine.synthesize(
+        "[S1:narrator] First.\n[PAUSE] pause:100ms\n[S1:narrator] Second.",
+        {"narrator": "fixture"}, path,
+    )
+    with wave.open(str(path), "rb") as wav:
+        assert wav.getframerate() == 48000
+        assert wav.getnchannels() == 1
+        assert wav.getnframes() == 5760
+        assert wav.readframes(480) == struct.pack("<h", 100) * 480
+        assert wav.readframes(4800) == bytes(9600)
+        assert wav.readframes(480) == struct.pack("<h", -100) * 480

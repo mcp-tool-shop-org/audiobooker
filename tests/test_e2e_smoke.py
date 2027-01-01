@@ -327,6 +327,26 @@ class TestRealFFmpegMaster:
     """
 
     @requires_ffmpeg
+    @pytest.mark.parametrize("normalize", [False, True])
+    def test_acx_opus_real_codec_rate(self, tmp_path, normalize):
+        from audiobooker.renderer.output import assemble_opus, reset_ffmpeg_cache
+
+        reset_ffmpeg_cache()
+        source = _write_sine_wav(tmp_path / "input.wav", framerate=44100)
+        output = tmp_path / "output.opus"
+        assemble_opus(
+            [(source, "Fixture", 1.0)], output,
+            loudnorm_profile="acx", normalize=normalize,
+        )
+        probe = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "a:0",
+             "-show_entries", "stream=codec_name,sample_rate", "-of", "default=nw=1", str(output)],
+            capture_output=True, check=True, text=True, timeout=15,
+        )
+        assert "codec_name=opus" in probe.stdout
+        assert "sample_rate=48000" in probe.stdout
+
+    @requires_ffmpeg
     def test_assemble_m4b_and_master_check(self, tmp_path):
         """assemble_m4b (two-pass loudnorm) + master_check on real ffmpeg."""
         from audiobooker.renderer.ffmpeg_runner import RealFFmpegRunner
