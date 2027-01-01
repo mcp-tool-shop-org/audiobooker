@@ -1391,8 +1391,8 @@ def assemble_opus(
         metadata: Optional BookMetadata for full tagging.
         normalize: If True, run two-pass loudnorm mastering with
             ``loudnorm_profile`` (RH-B-001).
-        loudnorm_profile: Mastering profile ('podcast' or 'acx') — drives
-            the output sample rate and the loudness target.
+        loudnorm_profile: Mastering profile ('podcast' or 'acx') — selects
+            the loudness target. Opus always uses 48 kHz.
 
     Returns:
         AssemblyResult.
@@ -1413,7 +1413,7 @@ def assemble_opus(
         chapter_files, output_path, chapter_pause_ms,
         codec_args=["-c:a", "libopus", "-b:a", bitrate],
         runner=runner,
-        sample_rate=profile["sample_rate"],
+        sample_rate="48000",  # libopus does not accept the ACX profile’s 44.1 kHz rate.
         metadata=metadata,
         title=title,
         author=author,
