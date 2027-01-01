@@ -1,13 +1,26 @@
 name: Publish to GHCR
 
 on:
+  workflow_call:
+    inputs:
+      push:
+        description: "Push built container image to GHCR (requires v* release tag)"
+        type: boolean
+        required: false
+        default: false
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      push:
+        description: "Push image to GHCR (requires running on a v* release tag ref)"
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
 
 permissions: {}
 
@@ -28,8 +41,14 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Reject push from non-tag ref
+        if: ${{ inputs.push == true && !startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          echo "::error::Pushing to GHCR requires a v* release tag ref (got ${GITHUB_REF}). Select a vX.Y.Z tag or leave push=false for build-only verification."
+          exit 1
+
       - name: Verify release tag matches pyproject.toml
-        if: github.event_name == 'release'
+        if: ${{ github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v') }}
         run: |
           PKG_VERSION=$(python3 tools/read_project_version.py pyproject.toml)
           TAG_VERSION="${GITHUB_REF_NAME#v}"
@@ -40,7 +59,7 @@ jobs:
           fi
 
       - name: Log in to GHCR
-        if: github.event_name == 'release'
+        if: ${{ github.event_name == 'release' || (inputs.push == true && startsWith(github.ref, 'refs/tags/v')) }}
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.REGISTRY }}
@@ -56,15 +75,15 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=sha
-            type=raw,value=latest,enable=${{ github.event_name == 'release' && github.event.release.prerelease == false }}
+            type=raw,value=latest,enable=${{ (github.event_name == 'release' && github.event.release.prerelease == false) || (inputs.push == true && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')) }}
 
       - name: Build and push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          # Dispatch is build-only. Pushing from main on workflow_dispatch
-          # used to overwrite ghcr.io/<repo>:latest with an unreleased SHA
-          # while PyPI/npm stayed on the last published version.
-          push: ${{ github.event_name == 'release' }}
+          # Push only on published releases or explicit push=true on a v* tag
+          # (via workflow_call from release.yml or tagged workflow_dispatch).
+          # Branch workflow_dispatch remains build-only so main never overwrites :latest.
+          push: ${{ github.event_name == 'release' || (inputs.push == true && startsWith(github.ref, 'refs/tags/v')) }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

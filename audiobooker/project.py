@@ -48,12 +48,14 @@ from audiobooker.models import (
     Character,
     CastingTable,
     ProjectConfig,
+    VoiceProvenance,
     UNSET,
     _Unset,
     _looks_absolute,
     normalize_speaker_key,
     portable_path,
     resolve_stored_path,
+    validate_voice_provenance,
 )
 
 
@@ -1449,6 +1451,7 @@ class AudiobookProject:
         emotion: Optional[str] | _Unset = UNSET,
         description: Optional[str] | _Unset = UNSET,
         speed: float | _Unset = UNSET,
+        voice_provenance: Optional[VoiceProvenance | dict] | _Unset = UNSET,
     ) -> Character:
         """
         Assign a voice to a character.
@@ -1478,7 +1481,32 @@ class AudiobookProject:
         Returns:
             The created/updated Character
         """
-        return self.casting.cast(name, voice, emotion, description, speed=speed)
+        return self.casting.cast(
+            name,
+            voice,
+            emotion,
+            description,
+            speed=speed,
+            voice_provenance=voice_provenance,
+        )
+
+    def validate_voice_provenance(
+        self,
+        *,
+        require_consent: bool = True,
+        require_license: bool = True,
+        require_digest: bool = True,
+        require_disclosure: bool = True,
+    ) -> list[str]:
+        """Validate voice provenance and synthetic-voice disclosure for this project."""
+        return validate_voice_provenance(
+            self.casting,
+            self.metadata,
+            require_consent=require_consent,
+            require_license=require_license,
+            require_digest=require_digest,
+            require_disclosure=require_disclosure,
+        )
 
     def list_characters(self) -> list[str]:
         """Get list of all cast characters."""
@@ -1985,6 +2013,8 @@ class AudiobookProject:
             }
             if char.default_intensity is not None:
                 entry["default_intensity"] = char.default_intensity
+            if char.voice_provenance is not None and not char.voice_provenance.is_empty():
+                entry["voice_provenance"] = char.voice_provenance.to_dict()
             cast_list.append(entry)
         return cast_list
 
@@ -2151,6 +2181,7 @@ class AudiobookProject:
                 default_intensity=entry.get("default_intensity"),
                 aliases=entry.get("aliases", []),
                 description=entry.get("description"),
+                voice_provenance=entry.get("voice_provenance"),
             )
             staged[self.casting.normalize_key(char.name)] = char
 
