@@ -10,8 +10,10 @@ These are the fundamental units that flow through the system:
 """
 
 import hashlib
+import hmac
 import logging
 import os
+import re
 import unicodedata
 import uuid
 from dataclasses import dataclass, field, replace
@@ -606,6 +608,189 @@ class Chapter:
         return chapter
 
 
+# Voice asset provenance & synthetic-voice disclosure constants (613a85ca).
+VALID_CONSENT_STATUSES = frozenset({
+    "granted",
+    "documented",
+    "self_owned",
+    "public_domain",
+    "unknown",
+    "revoked",
+})
+_SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+DEFAULT_SYNTHETIC_VOICE_STATEMENT = (
+    "This audiobook contains synthetic (AI-generated) narration."
+)
+
+
+def compute_file_sha256(path: Path | str) -> str:
+    """Compute the lowercase hex SHA-256 digest of a file on disk."""
+    file_path = Path(path)
+    hasher = hashlib.sha256()
+    with open(file_path, "rb") as fh:
+        while True:
+            chunk = fh.read(65536)
+            if not chunk:
+                break
+            hasher.update(chunk)
+    return hasher.hexdigest()
+
+
+def verify_voice_digest(path: Path | str, expected_sha256: str) -> bool:
+    """Verify a voice asset file matches an expected 64-char hex SHA-256 digest."""
+    if not isinstance(expected_sha256, str) or not _SHA256_HEX_RE.match(expected_sha256):
+        raise ValueError(
+            f"expected_sha256 must be a 64-character hex SHA-256 digest, got {expected_sha256!r}."
+        )
+    actual = compute_file_sha256(path)
+    return hmac.compare_digest(actual, expected_sha256.lower())
+
+
+@dataclass
+class VoiceProvenance:
+    """Consent, license, digest, and synthetic-voice disclosure metadata for a voice asset.
+
+    All fields are optional so existing project and casting files remain
+    backward-compatible. Use :func:`validate_voice_provenance` or
+    :meth:`missing_fields` to enforce policy requirements before publishing.
+    """
+
+    consent_status: Optional[str] = None
+    consent_reference: Optional[str] = None
+    license: Optional[str] = None
+    sha256: Optional[str] = None
+    synthetic: Optional[bool] = None
+    source_url: Optional[str] = None
+    model_version: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if self.consent_status is not None:
+            if (
+                not isinstance(self.consent_status, str)
+                or self.consent_status not in VALID_CONSENT_STATUSES
+            ):
+                raise ValueError(
+                    "VoiceProvenance consent_status must be one of "
+                    f"{', '.join(sorted(VALID_CONSENT_STATUSES))}, "
+                    f"got {self.consent_status!r}."
+                )
+        if self.sha256 is not None:
+            if not isinstance(self.sha256, str) or not _SHA256_HEX_RE.match(self.sha256):
+                raise ValueError(
+                    "VoiceProvenance sha256 must be a 64-character hex SHA-256 digest, "
+                    f"got {self.sha256!r}."
+                )
+            self.sha256 = self.sha256.lower()
+        if self.synthetic is not None and not isinstance(self.synthetic, bool):
+            raise ValueError(
+                "VoiceProvenance synthetic must be a bool or None, "
+                f"got {self.synthetic!r}."
+            )
+        for field_name in ("consent_reference", "license", "source_url", "model_version"):
+            val = getattr(self, field_name)
+            if val is not None:
+                if not isinstance(val, str) or not val.strip():
+                    raise ValueError(
+                        f"VoiceProvenance {field_name} must be a non-empty string or None, "
+                        f"got {val!r}."
+                    )
+                if "\x00" in val:
+                    raise ValueError(
+                        f"VoiceProvenance {field_name} must not contain null bytes."
+                    )
+
+    def is_empty(self) -> bool:
+        """True when no provenance fields have been set."""
+        return all(
+            getattr(self, name) is None
+            for name in (
+                "consent_status",
+                "consent_reference",
+                "license",
+                "sha256",
+                "synthetic",
+                "source_url",
+                "model_version",
+            )
+        )
+
+    def missing_fields(
+        self,
+        *,
+        require_consent: bool = True,
+        require_license: bool = True,
+        require_digest: bool = True,
+        require_disclosure: bool = True,
+        fallback_license: str = "",
+    ) -> list[str]:
+        """Return names of required provenance fields that are missing or invalid."""
+        missing: list[str] = []
+        if require_consent:
+            if self.consent_status is None:
+                missing.append("consent_status")
+            elif self.consent_status in ("unknown", "revoked"):
+                missing.append(f"consent_status ({self.consent_status})")
+        if require_license and not (self.license or fallback_license):
+            missing.append("license")
+        if require_digest and self.sha256 is None:
+            missing.append("sha256")
+        if require_disclosure and self.synthetic is None:
+            missing.append("synthetic")
+        return missing
+
+    def is_complete(
+        self,
+        *,
+        require_consent: bool = True,
+        require_license: bool = True,
+        require_digest: bool = True,
+        require_disclosure: bool = True,
+        fallback_license: str = "",
+    ) -> bool:
+        """True when all required provenance fields are present and valid."""
+        return not self.missing_fields(
+            require_consent=require_consent,
+            require_license=require_license,
+            require_digest=require_digest,
+            require_disclosure=require_disclosure,
+            fallback_license=fallback_license,
+        )
+
+    def to_dict(self) -> dict:
+        """Serialize populated fields to a dictionary."""
+        data: dict = {}
+        for name in (
+            "consent_status",
+            "consent_reference",
+            "license",
+            "sha256",
+            "synthetic",
+            "source_url",
+            "model_version",
+        ):
+            val = getattr(self, name)
+            if val is not None:
+                data[name] = val
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "VoiceProvenance":
+        """Deserialize from a dictionary."""
+        if not isinstance(data, dict):
+            raise ValueError(
+                f"VoiceProvenance data must be a dict, got {type(data).__name__}."
+            )
+        return cls(
+            consent_status=data.get("consent_status"),
+            consent_reference=data.get("consent_reference"),
+            license=data.get("license"),
+            sha256=data.get("sha256"),
+            synthetic=data.get("synthetic"),
+            source_url=data.get("source_url"),
+            model_version=data.get("model_version"),
+        )
+
+
 @dataclass
 class Character:
     """
@@ -630,9 +815,20 @@ class Character:
     # CASTING-DEPTH v2.1: default emotion intensity (0.0-1.0) for this
     # character's lines. None preserves current behavior (a bare emotion).
     default_intensity: Optional[float] = None
+    # Voice asset consent, license, digest, and synthetic-voice provenance.
+    voice_provenance: Optional[VoiceProvenance] = None
 
     def __post_init__(self):
-        """Validate speed, pitch_shift, emphasis, and default_intensity ranges."""
+        """Validate speed, pitch_shift, emphasis, default_intensity, and provenance."""
+        if isinstance(self.voice_provenance, dict):
+            self.voice_provenance = VoiceProvenance.from_dict(self.voice_provenance)
+        elif self.voice_provenance is not None and not isinstance(
+            self.voice_provenance, VoiceProvenance
+        ):
+            raise ValueError(
+                "Character voice_provenance must be a VoiceProvenance, dict, or None, "
+                f"got {type(self.voice_provenance).__name__}."
+            )
         if self.default_intensity is not None and not (
             0.0 <= self.default_intensity <= 1.0
         ):
@@ -673,6 +869,8 @@ class Character:
         # casting files round-trip unchanged when it is None.
         if self.default_intensity is not None:
             data["default_intensity"] = self.default_intensity
+        if self.voice_provenance is not None and not self.voice_provenance.is_empty():
+            data["voice_provenance"] = self.voice_provenance.to_dict()
         return data
 
     @classmethod
@@ -686,6 +884,7 @@ class Character:
                     f"Got keys: {', '.join(sorted(data.keys()))}. "
                     "Check your casting configuration."
                 )
+        raw_prov = data.get("voice_provenance")
         return cls(
             name=data["name"],
             voice=data["voice"],
@@ -698,6 +897,9 @@ class Character:
             aliases=data.get("aliases", []),
             # CASTING-DEPTH v2.1: legacy entries have no key -> None (default).
             default_intensity=data.get("default_intensity"),
+            voice_provenance=(
+                VoiceProvenance.from_dict(raw_prov) if raw_prov is not None else None
+            ),
         )
 
 
@@ -809,6 +1011,7 @@ class CastingTable:
         emotion: Optional[str] | _Unset = UNSET,
         description: Optional[str] | _Unset = UNSET,
         speed: float | _Unset = UNSET,
+        voice_provenance: Optional[VoiceProvenance | dict] | _Unset = UNSET,
     ) -> Character:
         """
         Assign a voice to a character.
@@ -844,6 +1047,12 @@ class CastingTable:
         key = self.normalize_key(name)
         existing = self.characters.get(key)
 
+        resolved_prov: Optional[VoiceProvenance] | _Unset
+        if isinstance(voice_provenance, dict):
+            resolved_prov = VoiceProvenance.from_dict(voice_provenance)
+        else:
+            resolved_prov = voice_provenance
+
         if existing is None:
             char = Character(
                 name=name,
@@ -851,6 +1060,9 @@ class CastingTable:
                 emotion=None if isinstance(emotion, _Unset) else emotion,
                 description=None if isinstance(description, _Unset) else description,
                 speed=1.0 if isinstance(speed, _Unset) else speed,
+                voice_provenance=(
+                    None if isinstance(resolved_prov, _Unset) else resolved_prov
+                ),
             )
         else:
             # dataclasses.replace() copies every field NOT named in
@@ -867,6 +1079,8 @@ class CastingTable:
                 overrides["description"] = description
             if speed is not UNSET:
                 overrides["speed"] = speed
+            if resolved_prov is not UNSET:
+                overrides["voice_provenance"] = resolved_prov
             char = replace(existing, **overrides)
 
         self.characters[key] = char
@@ -1489,6 +1703,34 @@ class BookMetadata:
     year: Optional[int] = None
     narrator_name: str = ""
     publisher: str = ""
+    synthetic_voice_disclosure: bool = False
+    synthetic_voice_statement: str = ""
+    voice_license: str = ""
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.synthetic_voice_disclosure, bool):
+            raise ValueError(
+                "BookMetadata synthetic_voice_disclosure must be a bool, "
+                f"got {self.synthetic_voice_disclosure!r}."
+            )
+        if not isinstance(self.synthetic_voice_statement, str):
+            raise ValueError(
+                "BookMetadata synthetic_voice_statement must be a str, "
+                f"got {self.synthetic_voice_statement!r}."
+            )
+        if not isinstance(self.voice_license, str):
+            raise ValueError(
+                "BookMetadata voice_license must be a str, "
+                f"got {self.voice_license!r}."
+            )
+
+    def effective_disclosure_statement(self) -> str:
+        """Return the disclosure statement to embed in outputs, or empty string."""
+        if self.synthetic_voice_statement.strip():
+            return self.synthetic_voice_statement.strip()
+        if self.synthetic_voice_disclosure:
+            return DEFAULT_SYNTHETIC_VOICE_STATEMENT
+        return ""
 
     def to_dict(self, base: Optional[Path] = None) -> dict:
         """Serialize to dictionary.
@@ -1497,7 +1739,7 @@ class BookMetadata:
             base: The project file's directory. See :func:`portable_path`;
                 omitted means the historical verbatim form.
         """
-        return {
+        data: dict = {
             "cover_art_path": (
                 portable_path(self.cover_art_path, base)
                 if (base is not None and self.cover_art_path)
@@ -1510,6 +1752,13 @@ class BookMetadata:
             "narrator_name": self.narrator_name,
             "publisher": self.publisher,
         }
+        if self.synthetic_voice_disclosure:
+            data["synthetic_voice_disclosure"] = True
+        if self.synthetic_voice_statement:
+            data["synthetic_voice_statement"] = self.synthetic_voice_statement
+        if self.voice_license:
+            data["voice_license"] = self.voice_license
+        return data
 
     @classmethod
     def from_dict(cls, data: dict, base: Optional[Path] = None) -> "BookMetadata":
@@ -1537,4 +1786,72 @@ class BookMetadata:
             year=data.get("year"),
             narrator_name=data.get("narrator_name", ""),
             publisher=data.get("publisher", ""),
+            synthetic_voice_disclosure=data.get("synthetic_voice_disclosure", False),
+            synthetic_voice_statement=data.get("synthetic_voice_statement", ""),
+            voice_license=data.get("voice_license", ""),
         )
+
+
+def validate_voice_provenance(
+    casting: CastingTable,
+    metadata: Optional[BookMetadata] = None,
+    *,
+    require_consent: bool = True,
+    require_license: bool = True,
+    require_digest: bool = True,
+    require_disclosure: bool = True,
+) -> list[str]:
+    """Validate voice consent, license, digest, and synthetic-voice disclosure.
+
+    Returns a list of human-readable compliance issues (empty when compliant).
+    """
+    issues: list[str] = []
+    fallback_license = metadata.voice_license if metadata is not None else ""
+    any_synthetic = False
+
+    for char in casting.characters.values():
+        prov = char.voice_provenance
+        if prov is None or prov.is_empty():
+            needed: list[str] = []
+            if require_consent:
+                needed.append("consent_status")
+            if require_license and not fallback_license:
+                needed.append("license")
+            if require_digest:
+                needed.append("sha256")
+            if require_disclosure:
+                needed.append("synthetic")
+            if needed:
+                issues.append(
+                    f"Character {char.name!r} (voice {char.voice!r}) is missing "
+                    f"voice provenance: {', '.join(needed)}."
+                )
+            continue
+
+        if prov.synthetic is True:
+            any_synthetic = True
+        missing = prov.missing_fields(
+            require_consent=require_consent,
+            require_license=require_license,
+            require_digest=require_digest,
+            require_disclosure=require_disclosure,
+            fallback_license=fallback_license,
+        )
+        if missing:
+            issues.append(
+                f"Character {char.name!r} (voice {char.voice!r}) has incomplete "
+                f"voice provenance: {', '.join(missing)}."
+            )
+
+    if (
+        require_disclosure
+        and any_synthetic
+        and metadata is not None
+        and not metadata.effective_disclosure_statement()
+    ):
+        issues.append(
+            "Project uses synthetic voice(s) but BookMetadata.synthetic_voice_disclosure "
+            "is False and synthetic_voice_statement is empty."
+        )
+
+    return issues
