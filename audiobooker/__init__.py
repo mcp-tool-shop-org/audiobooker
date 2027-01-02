@@ -44,6 +44,11 @@ from audiobooker.models import (
     Character,
     CastingTable,
     ProjectConfig,
+    VoiceProvenance,
+    VALID_CONSENT_STATUSES,
+    compute_file_sha256,
+    verify_voice_digest,
+    validate_voice_provenance,
 )
 from audiobooker.project import AudiobookProject
 from audiobooker.errors import AudiobookerError, ConfigValidationError, ErrorDetail
@@ -61,6 +66,11 @@ __all__ = [
     "Character",
     "CastingTable",
     "ProjectConfig",
+    "VoiceProvenance",
+    "VALID_CONSENT_STATUSES",
+    "compute_file_sha256",
+    "verify_voice_digest",
+    "validate_voice_provenance",
     "AudiobookerError",
     "ConfigValidationError",
     "ErrorDetail",

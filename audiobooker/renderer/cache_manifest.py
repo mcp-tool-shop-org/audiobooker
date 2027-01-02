@@ -133,6 +133,11 @@ class CacheManifest:
     config_hash: str = ""
     chapters: list[ChapterCacheEntry] = field(default_factory=list)
     last_updated: str = ""
+    # Voice asset provenance and synthetic-voice disclosure recorded for the
+    # render session (additive, omitted when empty/None for backward compat).
+    voice_provenance: dict[str, dict] = field(default_factory=dict)
+    synthetic_voice_disclosure: Optional[bool] = None
+    synthetic_voice_statement: str = ""
     _index: dict[int, int] = field(default_factory=dict, repr=False, compare=False)
 
     def __post_init__(self):
@@ -170,6 +175,12 @@ class CacheManifest:
     def to_dict(self) -> dict:
         d = asdict(self)
         d.pop("_index", None)
+        if not self.voice_provenance:
+            d.pop("voice_provenance", None)
+        if self.synthetic_voice_disclosure is None:
+            d.pop("synthetic_voice_disclosure", None)
+        if not self.synthetic_voice_statement:
+            d.pop("synthetic_voice_statement", None)
         return d
 
     def to_json(self) -> str:
@@ -186,6 +197,9 @@ class CacheManifest:
             config_hash=data.get("config_hash", ""),
             chapters=chapters,
             last_updated=data.get("last_updated", ""),
+            voice_provenance=data.get("voice_provenance", {}),
+            synthetic_voice_disclosure=data.get("synthetic_voice_disclosure"),
+            synthetic_voice_statement=data.get("synthetic_voice_statement", ""),
         )
 
 

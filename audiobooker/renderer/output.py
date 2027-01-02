@@ -636,6 +636,8 @@ def _metadata_ffmetadata_lines(metadata: Optional["BookMetadata"]) -> list[str]:
     if metadata.series_index is not None:
         _add("SERIES-PART", metadata.series_index)
         _add("episode_id", metadata.series_index)
+    _add("SYNTHETIC_VOICE_DISCLOSURE", metadata.effective_disclosure_statement())
+    _add("VOICE_LICENSE", metadata.voice_license)
 
     return lines
 
@@ -669,6 +671,8 @@ def _metadata_mp3_args(metadata: Optional["BookMetadata"]) -> list[str]:
     if metadata.series_index is not None:
         _add("SERIES-PART", metadata.series_index)
         _add("episode_id", metadata.series_index)
+    _add("SYNTHETIC_VOICE_DISCLOSURE", metadata.effective_disclosure_statement())
+    _add("VOICE_LICENSE", metadata.voice_license)
 
     return args
 
